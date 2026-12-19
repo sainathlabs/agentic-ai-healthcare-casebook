@@ -1,0 +1,88 @@
+% =========================================================================
+% Appendix F
+% =========================================================================
+\chapter{Glossary}
+\label{app:glossary}
+
+\begin{description}
+  \item[Accuracy] The proportion of all cases in which the system's output
+        matches the reference standard. Misleading when events are rare,
+        because true negatives dominate.
+  \item[Agentic AI] Software that plans and executes multi-step tasks
+        toward a goal, using tools and access to data, with limited human
+        intervention.
+  \item[Audit trail] An append-only record of events sufficient to
+        reconstruct what a system did, what it read, and who approved it.
+  \item[Automation bias] The tendency of human supervisors to accept
+        automated suggestions uncritically and to miss the cases where the
+        automation fails.
+  \item[Business associate agreement (BAA)] A contract required by HIPAA
+        when a vendor handles protected health information on the covered
+        entity's behalf.
+  \item[Calibration] The agreement between predicted probabilities and
+        observed outcomes. A model that says 90 percent should be right
+        about 90 percent of the time at that score.
+  \item[Control chart] A time-series plot with a center line and control
+        limits, used to distinguish normal variation from a signal worth
+        investigating.
+  \item[Data drift] Change in the distribution of inputs, such as patient
+        mix or documentation practice, that can degrade performance.
+  \item[De-identification] Removal or transformation of identifiers so that
+        data are no longer individually identifiable under the applicable
+        standard.
+  \item[Drift] Any change in the environment or the system that makes past
+        validation results less applicable to current performance.
+  \item[F1 score] The harmonic mean of precision and recall; a single
+        summary that weights false positives and false negatives equally
+        and ignores true negatives.
+  \item[False negative] A case the system should have flagged but did not.
+  \item[False positive] A case the system flagged that should not have been
+        flagged.
+  \item[Gold standard] The reference against which system outputs are
+        judged, usually clinician review with an explicit rubric and
+        adjudication.
+  \item[Human-in-the-loop] A mode in which a human approves or decides each
+        action before it takes effect.
+  \item[Human-on-the-loop] A mode in which the system acts within a bound,
+        and humans monitor samples or exceptions after the fact.
+  \item[Kappa] A statistic for agreement between raters beyond chance;
+        used to characterize the reliability of the reference standard.
+  \item[Least privilege] Granting a system only the access and permissions
+        necessary for the task, for the shortest time.
+  \item[Model card] A standardized summary of a model's intended use,
+        training data, performance, and limitations.
+  \item[Negative predictive value] The proportion of cases the system
+        cleared that are truly negative.
+  \item[Oversight charter] A short document specifying who reviews an
+        agent's work, when, with what information, and with what
+        authority.
+  \item[Oversight tier] A risk classification that sets the minimum level
+        of human involvement for a task.
+  \item[Precision] The proportion of flagged cases that are truly positive;
+        the positive predictive value.
+  \item[Prevalence] The proportion of cases in a population that are truly
+        positive.
+  \item[Prompt injection] An attack in which text the agent reads contains
+        instructions that redirect its behavior.
+  \item[Protected health information (PHI)] Individually identifiable
+        health information governed by HIPAA.
+  \item[Recall] The proportion of truly positive cases that the system
+        flagged; sensitivity.
+  \item[Reference standard] The method used to determine the true answer
+        for each case in an evaluation.
+  \item[Rule of three] If zero events are observed in $n$ cases, the 95
+        percent upper confidence bound on the event rate is approximately
+        $3/n$.
+  \item[Sensitivity] See recall.
+  \item[Shadow mode] Running a new model or configuration alongside the
+        production system, comparing outputs without using them.
+  \item[Specificity] The proportion of truly negative cases that the system
+        correctly cleared.
+  \item[Statistical process control] The use of control charts and
+        predefined rules to detect meaningful changes in a process.
+  \item[Subgroup analysis] Reporting performance separately for defined
+        populations, such as race, language, age, sex, and disability
+        status.
+  \item[Zombie agent] A system still running in production after its pilot
+        or approval has lapsed, often absent from the inventory.
+\end{description}

@@ -1,0 +1,78 @@
+% =========================================================================
+% Appendix E
+% =========================================================================
+\chapter{Monitoring Dashboard Specification}
+\label{app:monitoring-spec}
+
+\noindent
+This specification translates Chapter~9 into a dashboard and a review
+agenda. Adapt the metrics to the use case; keep the layering and the
+trigger discipline.
+
+\section*{Dashboard metrics}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.42in}>{\raggedright\arraybackslash}p{1.45in}>{\raggedright\arraybackslash}p{0.72in}>{\raggedright\arraybackslash}p{1.28in}@{}}
+\toprule
+\textbf{Layer} & \textbf{Metric} & \textbf{Cadence} & \textbf{Trigger for review} \\
+\midrule
+\endhead
+0 & Availability / latency & Continuous & Below SLA \\
+0 & Failed tool calls & Continuous & Any spike \\
+1 & Volume by category & Daily & $\pm 20\%$ from baseline \\
+1 & Auto-submit share & Daily & Shift $>5$ points \\
+1 & Reviewer override rate & Weekly & Shift $>10$ points \\
+1 & Median review time & Weekly & Sustained decline \\
+1 & Denial rate by category & Weekly & 7 points on one side \\
+1 & Time to human (urgent) & Continuous & Past service level \\
+2 & Sampled artifact score & Monthly & Below target two cycles \\
+2 & Criteria coverage & Monthly & Below target \\
+2 & Omission / fabrication rate & Monthly & Above target \\
+3 & Complaints mentioning AI & Weekly & New theme \\
+3 & Safety events / near-misses & Continuous & Any \\
+3 & Care-delay events & Monthly & Any \\
+4 & Revalidation due & Annual & Within 60 days \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section*{Zero-tolerance events}
+
+Each event is an incident with a named responder, regardless of frequency.
+
+\begin{itemize}
+  \item An urgent or expedited request submitted without human review where
+        the oversight rule requires one.
+  \item A wrong-patient disclosure in a note, letter, or message.
+  \item A red-flag portal message not reaching a human within the service
+        level.
+  \item A submission under a superseded policy version in a top-volume
+        category.
+  \item An unregistered agent found operating in production.
+\end{itemize}
+
+\section*{Control-chart rules}
+
+Decide the rules in advance and apply them to every time series:
+
+\begin{enumerate}
+  \item One point beyond three standard deviations from the center line.
+  \item Seven consecutive points on one side of the center line.
+  \item A sustained shift in the median across four consecutive periods.
+  \item Two of three consecutive points beyond two standard deviations.
+\end{enumerate}
+
+\section*{Monthly review agenda}
+
+\begin{enumerate}
+  \item Incidents since the last meeting: what happened, what was done, what
+        changed.
+  \item Zero-tolerance events and their root causes.
+  \item Dashboard exceptions: which triggers fired, and what they mean.
+  \item Sampled audit results and reviewer quality measures.
+  \item Vendor changes and revalidation status.
+  \item Decisions: approve, condition, suspend, or retire --- with names and
+        dates.
+\end{enumerate}

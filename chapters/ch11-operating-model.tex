@@ -1,0 +1,171 @@
+% =========================================================================
+% Chapter 11
+% =========================================================================
+\chapter{The Loop Closed}
+\label{ch:operating-model}
+
+\begin{chapterquote}
+The goal is not a governance program that impresses inspectors. It is one
+that is still working when nobody is looking.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+The preceding chapters describe parts of a governance system: metrics,
+oversight, audit trails, data protection, monitoring, and decision rights.
+This chapter assembles them into an operating model and a sequence for
+building one. It is written for the leader who has to start somewhere.
+
+\section{A maturity ladder for the program}
+
+Organizations tend to move through four stages. The stages describe the
+program, not the technology; a system can be sophisticated while the
+governance around it is ad hoc.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Governance maturity stages.}
+\label{tab:maturity}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.55in}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}p{1.15in}@{}}
+\toprule
+\textbf{Stage} & \textbf{Characteristics} & \textbf{Characteristic failure} \\
+\midrule
+1. Ad hoc & Pilots, no inventory, decisions by enthusiasm & Unknown systems; incidents \\
+2. Defined & Policy, inventory, tiering, dossiers & Paper compliance; gates without verification \\
+3. Managed & Oversight charters, audits, monitoring, incidents & Metrics without action; review fatigue \\
+4. Optimizing & Continuous evaluation, portfolio decisions, vendor accountability & Complacency; drift in the governance itself \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Most organizations that believe they are at Stage~3 are at Stage~2. The
+test is not whether the documents exist but whether the last audit changed
+a decision, the last monitoring review caught something, and the last
+incident produced a fix that stuck.
+
+\section{The annual rhythm}
+
+Governance is a calendar as much as a structure. A workable rhythm:
+
+\begin{itemize}
+  \item \textbf{Weekly:} operational review of the top agents ---
+        escalations, override rates, incidents, and the human signals from
+        Chapter~9.
+  \item \textbf{Monthly:} AI governance committee --- approvals, monitoring
+        review, audit results, policy exceptions; the sampled quality
+        audits for each agent.
+  \item \textbf{Quarterly:} board or executive report --- inventory,
+        approvals, suspensions, incidents, and one deep-dive evaluation;
+        revalidation of the highest-risk agent.
+  \item \textbf{Annually:} policy review, inventory reconciliation,
+        revalidation of every Tier~3 and Tier~4 system, vendor contract
+        review, and a tabletop incident exercise.
+\end{itemize}
+
+The calendar should be published, with owners and inputs, so that the
+program does not depend on a particular executive's memory. When a leader
+leaves, the calendar is the institutional memory.
+
+\section{A ninety-day start}
+
+For an organization beginning the work, ninety days is enough to build the
+foundation if the scope is disciplined.
+
+\textbf{Days 1--30: see the system.} Build the inventory by reconciling
+procurement, IT assets, and department budgets. Interview the operational
+owners of the ten highest-volume systems. Draft the policy skeleton:
+scope, tiers, gates, and the procurement rule. Identify the top three
+systems by risk.
+
+\textbf{Days 31--60: define the controls.} Finalize the risk tiers and
+decision rights. For the top three systems, assemble what exists: vendor
+evaluations, contracts, oversight practices, logs. Run one reconstruction
+drill and one sampled audit, even if informal. Draft oversight charters
+for the two highest-risk systems.
+
+\textbf{Days 61--90: make one real decision.} Bring a real system through
+the full process: dossier, tier, charter, audit, monitoring plan. Approve,
+condition, or reject it in a documented decision. Brief the board on the
+inventory, the gaps, and the plan. Publish the calendar.
+
+The first cycle will be imperfect. Its purpose is to establish that the
+process can produce a decision, not to produce a perfect dossier.
+
+\section{Common failure patterns}
+
+Six patterns account for most governance failures. Each has an antidote.
+
+\begin{itemize}
+  \item \textbf{Governance theater.} Committees meet, documents exist, no
+        decision changes. Antidote: track decisions made, conditions
+        imposed, and systems rejected; review the log at every meeting.
+  \item \textbf{Metric fixation.} The program optimizes the dashboard.
+        Antidote: pair every metric with a patient-outcome question, and
+        audit the artifact, not just the count.
+  \item \textbf{Oversight overload.} Review volume exceeds capacity, and
+        review becomes signature. Antidote: the capacity arithmetic from
+        Chapter~3, and the willingness to reduce scope rather than
+        attention.
+  \item \textbf{Vendor opacity.} The organization cannot see the model,
+        the logs, or the changes. Antidote: contract terms and a
+        procurement gate that treats visibility as a requirement.
+  \item \textbf{Pilot purgatory.} Systems run indefinitely without a
+        decision. Antidote: expiry dates on every pilot and an annual
+        inventory reconciliation.
+  \item \textbf{Documentation without decisions.} The dossier grows, the
+        system stays. Antidote: every review ends with one of four
+        outcomes --- approve, condition, suspend, retire --- and a name
+        attached.
+\end{itemize}
+
+\section{The meeting, revisited}
+
+The book opened with a meeting: a prior authorization agent had been
+running for six weeks, and nobody could answer three questions.
+
+\emph{How do we know it is right?} The answer is the evaluation dossier:
+the population, the reference standard, the sample size, the artifact
+metrics, the subgroup results, and the statement of what the evaluation
+cannot see.
+
+\emph{Who reviewed it?} The answer is the oversight charter: the tier, the
+mode, the named reviewers, the protocol, the sampling plan, and the
+evidence that review is real.
+
+\emph{What happens when it is wrong?} The answer is the accountability
+loop: the audit trail that reconstructs the run, the incident process, the
+stop authority, and the monitoring that notices.
+
+None of these answers requires a perfect model. They require an
+organization that has decided, in advance, how it will know, who will
+watch, and what it will record. That is the work of this book, and it is
+within the reach of any healthcare organization willing to do it
+deliberately.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Maturity is a property of the program, not the technology; the test
+        is whether audits and reviews change decisions.
+  \item Run governance on a published calendar: weekly operations, monthly
+        committee, quarterly board, annual revalidation.
+  \item A ninety-day start should produce one real, documented decision,
+        not a perfect policy.
+  \item The recurring failures --- theater, metric fixation, overload,
+        opacity, pilot purgatory, documentation without decisions --- each
+        have a specific antidote.
+  \item The three questions from the opening meeting are answered by a
+        dossier, a charter, and a log.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item What stage is your program actually at, judged by decisions rather
+        than documents?
+  \item Which failure pattern is most likely in your organization, and what
+        would the antidote look like in the next ninety days?
+  \item Who will own the calendar when the current leader moves on?
+\end{enumerate}

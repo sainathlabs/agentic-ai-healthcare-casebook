@@ -1,0 +1,411 @@
+% =========================================================================
+% Chapter 2
+% =========================================================================
+\chapter{The Metric That Lies}
+\label{ch:metrics}
+
+\begin{chapterquote}
+Every number in a vendor deck answers a question. Your job is to find out
+which one.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+Somewhere in the evaluation of nearly every clinical AI product is a slide
+that says the system is 96 percent accurate. The number is usually true and
+almost always unhelpful. It was computed on a test set the vendor chose,
+using a definition of ``correct'' the vendor wrote, at a prevalence the
+vendor's data happened to have. None of that is necessarily dishonest. It is
+simply an answer to a different question than the one the organization needs
+answered.
+
+This chapter is about asking better questions. It covers the metrics that
+dominate vendor conversations --- accuracy, precision, recall, and F1 --- and
+shows what they do and do not tell you in clinical work. It then adds the
+metrics that matter more and appear less often: calibration, subgroup
+performance, artifact-level correctness, and outcomes.
+
+\section{The confusion matrix, translated}
+
+Every binary classifier, and every agent that makes a yes-or-no judgment,
+produces four kinds of results. The confusion matrix in
+Table~\ref{tab:confusion} names them.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The confusion matrix, with clinical framing.}
+\label{tab:confusion}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{Agent says yes} & \textbf{Agent says no} \\
+\midrule
+\textbf{Truly yes} & True positive (TP) & False negative (FN) \\
+\textbf{Truly no} & False positive (FP) & True negative (TN) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four cells have clinical names that predate machine learning. When the
+agent is screening for a condition, a true positive is a case correctly
+flagged; a false negative is a missed case; a false positive is a false
+alarm; a true negative is a correct all-clear. Four metrics follow directly:
+
+\begin{align*}
+\text{Sensitivity (recall)} &= \frac{TP}{TP + FN}, &
+\text{Specificity} &= \frac{TN}{TN + FP}, \\
+\text{Precision (PPV)} &= \frac{TP}{TP + FP}, &
+\text{Negative predictive value} &= \frac{TN}{TN + FN}.
+\end{align*}
+
+Sensitivity answers: of the cases that should be flagged, how many were?
+Specificity answers: of the cases that should not be flagged, how many were
+not? Precision answers the question a clinician actually asks: when the
+agent flags something, how often is it right? And negative predictive value
+answers: when the agent clears something, how often is that safe?
+
+The last two metrics depend on prevalence. The first two do not. This
+distinction is the source of most confusion in vendor conversations.
+
+F1 combines precision and recall into a single number:
+\[
+F_1 = 2 \cdot \frac{\text{precision} \cdot \text{recall}}
+{\text{precision} + \text{recall}}.
+\]
+It is the harmonic mean of the two, which means it is pulled toward the
+weaker of them. A system with perfect precision and 50 percent recall has an
+F1 of 0.67, not 0.75, because the harmonic mean punishes imbalance.
+
+\section{Why accuracy misleads}
+
+Suppose a prior authorization agent must decide which requests need
+additional clinical evidence before submission. In a population of 1,000
+requests, 200 genuinely need extra evidence (prevalence 20 percent). The
+agent catches 90 percent of them (sensitivity 0.90) and correctly clears 85
+percent of the rest (specificity 0.85). Table~\ref{tab:worked-pa} shows the
+arithmetic.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Worked example: a prior authorization triage agent on 1,000
+requests.}
+\label{tab:worked-pa}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{Needs evidence} & \textbf{Does not} & \textbf{Total} \\
+\midrule
+Flagged by agent & 180 & 120 & 300 \\
+Cleared by agent & 20 & 680 & 700 \\
+\midrule
+Total & 200 & 800 & 1,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The headline numbers are respectable. Accuracy is 86 percent (860 correct
+out of 1,000). Sensitivity is 90 percent and specificity is 85 percent.
+Precision is 60 percent: of the 300 requests the agent flags, only 180
+actually need evidence. Negative predictive value is 97.1 percent.
+
+Now read the same numbers as an operations manager. The review queue will
+contain 300 items, and 120 of them --- 40 percent --- are false alarms. The
+agent will miss 20 requests that needed evidence, and those will be
+submitted without it. Whether that is acceptable depends entirely on what
+happens next: Does the payer reject them? Does the coordinator catch them
+downstream? Does the patient wait?
+
+Accuracy, 86 percent, hides all of this. It weights the 680 easy true
+negatives as heavily as the 20 dangerous misses.
+
+The distortion gets worse as events get rarer. Consider an agent that
+detects a rare documentation error present in 1 percent of notes, with 95
+percent sensitivity and 95 percent specificity --- numbers that sound
+excellent. Among 1,000 notes there are 10 true errors. The agent catches
+9.5 of them and raises 49.5 false alarms. Precision is 16 percent: roughly
+five out of every six flags are wrong. The system is ``95 percent accurate''
+and its alert stream is mostly noise.
+
+This is the base-rate problem, and it is not a technicality. It is the
+reason alert fatigue destroys clinical decision support. A model with
+excellent sensitivity and specificity can still produce an unusable
+workflow if the event is rare. The question is never just how good the
+classifier is; it is how good the \emph{queue} is that the classifier
+creates.
+
+\begin{frameworkbox}[Framework: reading a classifier claim]
+Ask four questions in order:
+\begin{enumerate}
+  \item \textbf{Prevalence.} In the population where this will run, how
+        common is the event? If the vendor cannot state it, the performance
+        numbers are not portable.
+  \item \textbf{Threshold.} At what operating point were sensitivity and
+        specificity computed? A system has a curve, not a single pair of
+        numbers.
+  \item \textbf{Consequences.} What happens to a false positive, and what
+        happens to a false negative? These are rarely symmetric.
+  \item \textbf{Queue math.} Multiply by your volume. How many flags per
+        day will a human see, and what fraction will be wrong?
+\end{enumerate}
+\end{frameworkbox}
+
+\section{F1: what it rewards and what it hides}
+
+F1 is popular because it collapses two metrics into one and because it
+behaves well when positives are rare. It is a reasonable summary when both
+kinds of error matter equally. In clinical work, they almost never do.
+
+Consider the prior authorization example. A missed request (false negative)
+may delay care; a false alarm (false positive) costs a coordinator a few
+minutes. F1 treats the two as equally bad. If the organization cares more
+about misses, it should weight recall more heavily --- the $F_\beta$ family
+does this, with $\beta = 2$ doubling the weight on recall. If it cares more
+about reviewer workload, it should weight precision.
+
+F1 also ignores true negatives entirely. That is a feature when negatives
+dominate and are uninteresting, and a bug when specificity is part of the
+safety story. An agent that clears patients for discharge is judged partly
+on how reliably it clears the ones who are actually safe.
+
+Three practical cautions:
+
+\begin{itemize}
+  \item \textbf{F1 is threshold-dependent.} Two systems can have the same
+        F1 at different operating points with very different clinical
+        consequences. Always ask for sensitivity and specificity at the
+        threshold that will actually be used.
+  \item \textbf{Single numbers hide subgroups.} An F1 of 0.80 overall can
+        conceal 0.88 for one population and 0.61 for another. The second
+        number is the governance question.
+  \item \textbf{Per-class metrics matter for structured output.} A prior
+        authorization packet has fields --- diagnosis, plan, policy
+        citation, evidence items. Field-level F1 should be reported per
+        field, not averaged into one number that lets a strong field mask a
+        weak one.
+\end{itemize}
+
+For heavily imbalanced problems, precision-recall curves carry more
+information than ROC curves, and the area under the precision-recall curve
+is the more honest summary \citep{saito2015}. For multi-class problems,
+state the averaging method: macro (unweighted mean across classes),
+micro (pooled counts), or weighted (by class frequency). Each answers a
+different question, and vendors sometimes choose whichever flatters the
+system.
+
+\section{A hierarchy of metrics}
+
+Metrics live at three levels, and each level catches something the others
+miss. Table~\ref{tab:metric-levels} lays them out.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{The metric hierarchy for agentic systems.}
+\label{tab:metric-levels}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.60in}>{\raggedright\arraybackslash}p{1.32in}>{\raggedright\arraybackslash}p{1.03in}>{\raggedright\arraybackslash}p{0.95in}@{}}
+\toprule
+\textbf{Level} & \textbf{Example metrics} & \textbf{Catches} & \textbf{Misses} \\
+\midrule
+Field & Extraction accuracy per field; per-field F1 & Whether the agent read the chart correctly & Completeness, currency, context \\
+Artifact & Packet completeness; citation validity; note edit rate & Whether the output is usable and defensible & Downstream effect on care \\
+Outcome & Denial rate; days to approval; missed red flags; patient harm & Whether the workflow helped & Attribution, lag, rarity \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Field metrics} are diagnostic. They tell an engineering team where
+the pipeline is failing and are indispensable for debugging. They are poor
+release gates on their own, because a packet can be field-perfect and still
+wrong: the right facts, the wrong policy, the wrong plan.
+
+\textbf{Artifact metrics} judge the thing the agent produces: is the packet
+complete against the payer's criteria, does every clinical claim trace to a
+source in the chart, is the note internally consistent, did the clinician
+have to rewrite it. These are the natural release gates for L1 and L2
+systems.
+
+\textbf{Outcome metrics} judge what happened to the patient and the process:
+denials, appeals, turnaround time, missed escalations, complaints, harm.
+They are the ultimate test and the hardest to attribute, because many
+forces act on outcomes at once. A denial-rate improvement after deployment
+may reflect the agent, the economy, a payer policy change, or a coding
+campaign.
+
+The mature approach uses all three: field metrics to debug, artifact
+metrics to release, outcome metrics to govern.\section{Calibration: the metric that decides whether a threshold means anything}
+
+Every agent that acts on its own has a threshold somewhere: submit above
+0.90, escalate below 0.75, flag for review when the score exceeds some
+cutoff. The threshold is only meaningful if the score means what it claims.
+That property is calibration.
+
+A model is calibrated when, among all cases where it predicts a 90 percent
+probability of success, about 90 percent actually succeed. Calibration is
+distinct from discrimination. A model can rank cases beautifully --- all the
+failures sorted below all the successes --- and still be badly calibrated,
+assigning 0.95 to cases that fail a fifth of the time. Ranking metrics like
+the area under the ROC curve will not reveal this. Reliability diagrams and
+the Brier score will, and the clinical literature has been clear for years
+that calibration is the neglected half of prediction quality
+\citep{vancalster2019}.
+
+Calibration matters most exactly where agentic systems operate. The
+confidence threshold determines who gets human review; if the threshold is
+set on a miscalibrated score, the oversight rule silently misfires. A
+system that reports 0.92 confidence but errs 15 percent of the time at that
+level is not a system with a 0.90 auto-submit rule. It is a system with an
+unknown rule and a false sense of control.
+
+Two practical cautions. First, calibration drifts. It must be re-estimated
+on current data, not inherited from a validation set. Second, language
+models' self-reported confidence is a weak signal; verbalized certainty is
+not a probability. If an agent's threshold depends on model-generated
+confidence, that confidence must be calibrated empirically against outcomes
+before it is allowed to route work.
+
+\section{Gold standards and the problem of truth}
+
+Every metric in this chapter is only as good as the answer key behind it.
+In healthcare, the answer key is usually a clinician's chart review, and
+clinicians disagree. That is not a reason to abandon measurement; it is a
+reason to measure the disagreement.
+
+The standard practice is adjudication. Two reviewers independently judge a
+sample of cases against an explicit rubric. Disagreements are resolved by a
+third reviewer or a panel. Agreement is reported --- Cohen's kappa is the
+conventional statistic for categorical judgments \citep{cohen1960} --- and
+the rubric is published with the results. A kappa of 0.6 means the ``gold
+standard'' itself is uncertain, and any agent metric computed against it
+inherits that uncertainty.
+
+Two traps deserve emphasis.
+
+\textbf{The payer is not the answer key.} In prior authorization, it is
+tempting to treat the payer's decision as ground truth: the agent was right
+if the request was approved. But payers make errors, criteria are ambiguous,
+and an approval obtained through an incomplete packet is not evidence of
+correct work. The evaluation needs an independent standard: did the packet
+meet the documented criteria, with evidence traceable to the chart?
+
+\textbf{Clinician edits are not pure error signals.} In documentation, the
+rate at which clinicians modify an agent's draft is a useful production
+metric. But edits also reflect style, template conventions, and defensive
+charting. A low edit rate can mean excellent drafting or exhausted
+reviewers. Edit rate must be paired with sampled, rubric-based review to be
+interpretable.
+
+Reporting conventions help. The TRIPOD+AI statement specifies what should
+be reported for prediction models that use machine learning
+\citep{collins2024tripod}, and DECIDE-AI addresses the early clinical
+evaluation of AI-driven decision support \citep{vanderveen2022decide}.
+Borrowing their discipline --- population, reference standard, sample size,
+subgroups, thresholds --- makes a vendor's claims comparable across products.
+
+\section{Small samples and the rule of three}
+
+Agent evaluations are expensive, so they are often small. A vendor reports
+that the system was tested on 50 cases with no serious errors. What has
+actually been demonstrated?
+
+If an evaluation observes zero events in $n$ cases, the 95 percent upper
+confidence bound on the event rate is approximately $3/n$. Thirty clean
+cases are consistent with an error rate as high as 10 percent. A hundred
+clean cases are consistent with 3 percent. To support a claim that a
+serious error occurs in less than 1 percent of cases, an evaluation needs on
+the order of 300 clean cases --- and more if the claim is about a subgroup.
+
+This arithmetic is the single most useful tool a leader can bring to a
+vendor meeting. It converts ``no errors observed'' into an honest range, and
+it exposes the difference between a demonstration and an assurance.
+
+\section{Subgroup performance}
+
+An aggregate metric is a statement about an average patient who does not
+exist. Governance requires knowing how the system performs for the patients
+who are most likely to be harmed.
+
+At minimum, report performance by race and ethnicity, preferred language,
+age band, sex, disability status, and payer type, with confidence intervals.
+Small subgroups will produce wide intervals; that is information, not a
+reason to omit them. Where the organization cannot measure a subgroup
+directly, it should say so and explain what proxy it used.
+
+The canonical cautionary tale remains Obermeyer and colleagues' analysis of
+a commercial risk-stratification algorithm that used health-care cost as a
+proxy for need. Because less was spent on Black patients at the same level
+of illness, the algorithm systematically under-referred them to care
+management \citep{obermeyer2019}. The model was not trained on race. The
+proxy did the work. Agentic systems introduce new proxies --- language,
+messaging behavior, insurance type, documentation density --- and each is a
+potential channel for the same failure.
+
+Fairness metrics conflict with one another; equalized odds and equal
+positive predictive value cannot generally hold at once when base rates
+differ. The organization's job is not to find a metric that makes the
+conflict disappear. It is to decide which harms matter most, measure them,
+set thresholds for action, and document the trade-off.
+
+\section{What to demand from a vendor}
+
+The following list is deliberately short enough to use in a meeting. A
+vendor that cannot answer these questions is not necessarily hiding
+something, but the organization cannot govern what it cannot see.
+
+\begin{frameworkbox}[Framework: the seven questions]
+\begin{enumerate}
+  \item \textbf{Population.} On what patients, settings, and time period was
+        the system evaluated? How does that population differ from ours?
+  \item \textbf{Reference standard.} Who decided whether an output was
+        correct, using what rubric, with what inter-rater agreement?
+  \item \textbf{Sample size.} How many cases, and what are the confidence
+        intervals around the headline metrics?
+  \item \textbf{Thresholds.} At what operating point were sensitivity and
+        specificity computed, and how well calibrated is the score at that
+        point?
+  \item \textbf{Subgroups.} What is the performance by race, ethnicity,
+        language, age, sex, and disability status?
+  \item \textbf{Failure taxonomy.} What are the known failure modes, with
+        examples, and which ones are undetectable in production?
+  \item \textbf{Change policy.} How will the organization be notified of
+        model, prompt, or policy updates, and what regression evidence will
+        accompany them?
+\end{enumerate}
+\end{frameworkbox}
+
+Model cards \citep{mitchell2019}, datasheets \citep{gebru2021}, and the
+applied model card formats now being promoted by coalitions such as CHAI
+\citep{chai2024} are useful because they standardize these answers. They are
+not substitutes for independent evaluation. A model card is the vendor's
+account of itself; governance requires the organization's own evidence.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Accuracy is prevalence-dependent and dominated by true negatives;
+        it is the least informative headline metric for rare clinical
+        events.
+  \item Precision answers the question a reviewer actually asks: when the
+        agent flags something, how often is it right? Compute the queue math
+        at your volume.
+  \item F1 collapses precision and recall as if their costs were equal;
+        in clinical work they rarely are. Report the components, the
+        threshold, and per-field and per-subgroup results.
+  \item Calibration determines whether confidence thresholds mean anything;
+        it must be re-estimated on current data.
+  \item Zero observed errors in $n$ cases is consistent with an error rate
+        near $3/n$. Small evaluations cannot support rare-event safety
+        claims.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item Take a vendor claim from a recent evaluation your organization
+        received. What prevalence, threshold, and reference standard sit
+        behind it?
+  \item For your highest-volume agent, how many flags per day does the
+        current operating point create, and what fraction are false alarms?
+  \item Which subgroup analysis would most change your decision to deploy,
+        and why is it not already in the vendor's report?
+\end{enumerate}

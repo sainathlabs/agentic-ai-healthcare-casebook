@@ -1,0 +1,101 @@
+% ---------------------------------------------------------------------------
+% Preface
+% ---------------------------------------------------------------------------
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+\markboth{Preface}{Preface}
+
+Every healthcare organization eventually has a version of this meeting.
+
+A revenue-cycle team has purchased an agentic system that assembles prior
+authorization packets. It reads the chart, matches the payer's criteria,
+drafts the clinical justification, and submits the request through the
+payer's portal. In its first month it submits several thousand requests and
+the denial rate falls. Then a compliance officer asks three questions. How do
+we know the requests are accurate? Who reviewed them before they went out?
+And what happens when one is wrong?
+
+The room goes quiet. The contract was signed. The pilot was declared a
+success. But nobody can produce the evaluation, nobody can name the reviewer,
+and nobody can reconstruct a single submission.
+
+This book exists to make sure that meeting goes differently.
+
+\section*{Why agentic AI changes the questions}
+
+For a decade, healthcare AI was mostly predictive. A model read data and
+returned a number: a risk score, a probability, a flag. The hard questions
+were statistical, and a substantial literature grew up around them --- how to
+validate a model, how to report its performance, how to watch for drift.
+Daniel Byrne's \emph{Artificial Intelligence for Improved Patient Outcomes}
+is an excellent guide to that scientific foundation, and readers who want the
+full methodological grounding should read it alongside this volume.%
+\footnote{Daniel W. Byrne, \emph{Artificial Intelligence for Improved Patient
+Outcomes: Principles for Moving Forward With Rigorous Science}
+(Philadelphia: Lippincott Williams \& Wilkins, 2023).}
+
+Agentic systems are different in kind. They do not merely score; they act.
+They retrieve records, call tools, populate forms, submit requests, draft
+notes, and send messages. They take sequences of steps toward a goal, and
+they do so with varying degrees of human involvement. When software acts,
+the unit of evaluation stops being the model and becomes the workflow. The
+unit of governance stops being the procurement contract and becomes the
+operating loop of measurement, oversight, and accountability.
+
+That shift is the subject of this book. It is written for the people who own
+that loop: the program leaders, medical officers, nursing leaders, compliance
+officers, and clinicians who have to decide whether an agent may act, how
+much a human must check, what must be recorded, and when the system should
+be stopped.
+
+\section*{How the book is organized}
+
+The book has four parts.
+
+Part~I establishes the foundations. Chapter~1 describes what agentic systems
+actually do and why conventional evaluation and governance playbooks do not
+transfer to them cleanly. Chapter~2 takes the metrics that dominate vendor
+conversations --- accuracy, precision, recall, F1 --- and shows what they do
+and do not tell you in clinical settings. Chapter~3 turns measurement into
+decisions, offering a structured way to set the level of human oversight for
+each task.
+
+Part~II applies those foundations to three extended cases: a prior
+authorization agent, a clinical documentation agent, and a patient-portal
+triage agent. Each case follows the same arc: describe the workflow, locate
+where errors hide, design the evaluation, set the oversight rule, and record
+the decision. The cases are composites, built to be realistic rather than to
+describe any particular organization.
+
+Part~III covers the governance machinery that makes deployment survivable:
+audit trails that can reconstruct a decision, controls that protect patient
+data when an agent reads everything in its path, and monitoring that catches
+drift before patients or regulators do.
+
+Part~IV turns the pieces into an operating model: who decides, what they
+decide with, and how a program matures. The appendices are working
+templates --- an oversight worksheet, an evaluation specification, an audit
+schema, a vendor questionnaire, a monitoring dashboard specification, and a
+glossary --- meant to be copied, edited, and adopted.
+
+\section*{What this book is not}
+
+It is not a coding manual. It does not survey the vendor market, and it does
+not settle legal questions. It is not legal advice, and it is not a
+substitute for counsel who know your organization and jurisdiction. What it
+does offer is a set of operating disciplines: ways to measure agent
+performance honestly, to match oversight to risk, to build records that
+survive scrutiny, and to notice when a system has stopped working.
+
+\section*{A note on the cases}
+
+The organizations, people, and events in the cases are fictional composites.
+The numbers in the worked examples were constructed to make the arithmetic
+clear; they are not benchmarks, and they should not be cited as evidence
+about any real system. The methods, however, are drawn from practice: the
+metrics, oversight structures, audit fields, and monitoring triggers
+described here reflect approaches that healthcare organizations, regulators,
+and researchers have converged on over the past several years.
+
+If the book succeeds, a leader facing the meeting described above will be
+able to answer the three questions --- with a dossier, a name, and a log.

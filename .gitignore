@@ -1,0 +1,22 @@
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.bcf
+*.run.xml
+
+# Editor and OS noise
+.DS_Store
+*.swp
+*~
+
+# Build artifacts that are regenerated
+/build/

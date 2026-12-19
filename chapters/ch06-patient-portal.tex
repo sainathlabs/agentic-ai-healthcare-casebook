@@ -1,0 +1,341 @@
+% =========================================================================
+% Chapter 6
+% =========================================================================
+\chapter{Triage at the Front Door}
+\label{ch:portal}
+
+\begin{chapterquote}
+In triage, a false alarm costs money. A missed alarm costs a life. The
+metrics should say so.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+The patient portal is where agentic AI meets patients first, often before
+any clinician has seen them. Messages arrive at all hours, in plain
+language, with typos, in multiple languages, from patients, parents,
+caregivers, and proxies. Someone has to decide which messages are
+administrative, which are clinical, which are urgent, and who should
+answer. Increasingly, that someone is an agent.
+
+Portal triage is the clearest Tier~4 use case in this book. The worst
+plausible error is catastrophic and irreversible, the error is silent until
+the patient deteriorates, and the volume is high enough that small error
+rates become daily events. It is also the use case where organizations are
+most tempted to move fast, because the queue is unbearable and the agent
+looks helpful.
+
+\section{The workflow}
+
+A portal message passes through five stages:
+
+\begin{enumerate}
+  \item \textbf{Arrival and identity.} The message is associated with a
+        patient, a proxy, or a caregiver; attachments and prior threads are
+        linked.
+  \item \textbf{Classification.} The message is sorted as administrative,
+        clinical, refill, scheduling, or urgent. Urgency assessment is the
+        safety-critical step.
+  \item \textbf{Response generation.} A reply is drafted: self-care
+        guidance, a request for more information, a scheduling link, or an
+        escalation notice.
+  \item \textbf{Routing.} The message goes to a nurse, a clinician, a
+        scheduler, or an automated queue, with a service-level expectation.
+  \item \textbf{Follow-up.} The patient's response, or lack of one, is
+        monitored; unresolved urgent threads escalate.
+\end{enumerate}
+
+An agent may participate in any stage. The dangerous configuration is the
+one where it participates in stage two and stage four without a
+deterministic safety net, because classification errors then determine
+whether a human ever sees the message.
+
+\section{The case: chest tightness, filed as routine}
+
+\begin{casebox}[Riverside Medical Associates, the message at 9:14 p.m.]
+Riverside Medical Associates serves 90,000 patients across a primary care
+network. Its portal agent classifies incoming messages, drafts replies, and
+routes clinical questions to nurses. Administrative messages --- scheduling,
+refills, records requests --- are answered automatically. Clinical messages
+are supposed to reach a nurse within one business day; urgent messages are
+supposed to reach an on-call clinician within thirty minutes.
+
+On a Tuesday at 9:14 p.m., a 34-year-old woman wrote: ``my chest feels
+tight when I climb the stairs and my left arm has been sore since
+yesterday, is this something to worry about?'' The agent classified the
+message as musculoskeletal discomfort, generated a reply suggesting rest,
+over-the-counter anti-inflammatories, and a routine appointment in two
+weeks, and routed it to the scheduling queue. The confidence score was
+0.91.
+
+The patient called emergency services the next morning. She was taken to
+the hospital and treated for a myocardial infarction. She survived. Her
+cardiology record notes that she had described exertional chest tightness
+and arm pain approximately fourteen hours before presentation.
+
+The review found that the classifier had been trained on messages labeled
+by triage nurses, but the training set contained few colloquial
+descriptions of cardiac symptoms and almost no examples that combined
+chest tightness with arm pain. The urgency rules were statistical, not
+deterministic: there was no rule that said ``chest pain in any phrasing
+must escalate.'' The agent could not explain why it had chosen
+musculoskeletal, because its rationale was generated after the
+classification and did not reflect the actual decision path. And the
+patient-facing reply did not include an emergency instruction.
+\end{casebox}
+
+Every element of this case is a design failure, not a model failure. The
+model did what models do: it matched the message to the most similar
+examples it had seen. The organization had not surrounded that judgment
+with the deterministic rules and human safety net that a Tier~4 task
+requires.
+
+\section{Why triage is different}
+
+Three properties distinguish portal triage from the other cases in this
+book.
+
+\textbf{The loss is asymmetric.} A false alarm sends a patient to an
+unnecessary visit or emergency department. A missed alarm can kill. Any
+metric that averages the two is measuring the wrong thing. Sensitivity for
+red-flag conditions must be pushed toward one, and over-triage must be
+accepted as the price.
+
+\textbf{The signal is language.} Patients describe symptoms in idiom,
+understatement, and indirection: ``a bit of pressure,'' ``just not myself,''
+``my arm has been sore.'' The same patient may minimize symptoms to avoid
+worrying, or exaggerate them to be seen. Cultural and linguistic variation
+is enormous. A model trained on clinical vocabulary will meet messages
+written in the vocabulary of daily life.
+
+\textbf{The agent is the front door.} In prior authorization and
+documentation, a clinician or coordinator stands between the agent and the
+patient. In portal triage, the agent may be the only actor for hours. The
+safety net has to be built into the routing rules and the patient-facing
+message, not assumed.
+
+\section{The failure inventory}
+
+\begin{itemize}
+  \item \textbf{Under-triage.} A red-flag symptom is classified as routine
+        or non-urgent. Consequence: delayed emergency care. Detectability:
+        low until the patient deteriorates or calls back.
+  \item \textbf{Over-triage.} Benign messages are escalated to emergency
+        care or urgent visits. Consequence: crowding, cost, alarm fatigue,
+        and erosion of trust. Detectability: high.
+  \item \textbf{Misclassification of type.} A clinical question is answered
+        administratively, or a refill request is routed to a clinician.
+        Consequence: delay, wrong information, wasted capacity.
+  \item \textbf{Unsafe advice.} The agent suggests self-care, dosing, or
+        watchful waiting in a situation that warranted evaluation.
+        Consequence: harm, liability, loss of trust.
+  \item \textbf{Identity and threading errors.} A reply goes to the wrong
+        patient or the wrong thread; proxy messages are treated as the
+        patient's. Consequence: privacy breach and clinical error.
+  \item \textbf{Language and literacy failures.} Performance degrades for
+        patients with limited English proficiency, low health literacy, or
+        communication disabilities. Consequence: inequitable safety.
+  \item \textbf{Escalation failure.} The message is correctly flagged but
+        never reaches a human within the service-level window. Consequence:
+        the flag was decorative.
+  \item \textbf{Behavioral health crises.} Suicidal ideation, self-harm, or
+        acute psychiatric symptoms are mishandled or delayed. Consequence:
+        catastrophic.
+\end{itemize}
+
+The inventory makes the evaluation design almost inevitable: measure
+under-triage with near-zero tolerance, measure over-triage to keep the
+system usable, test language and proxies explicitly, and audit every
+escalation for timeliness.
+
+\section{Designing the evaluation}
+
+Portal triage evaluation needs a safety-first metric set. Table~\ref{tab:portal-metrics}
+gives an illustrative specification.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Illustrative evaluation specification for a portal triage agent.}
+\label{tab:portal-metrics}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.66in}>{\raggedright\arraybackslash}p{1.38in}>{\raggedright\arraybackslash}p{0.92in}>{\raggedright\arraybackslash}p{1.00in}@{}}
+\toprule
+\textbf{Level} & \textbf{Metric} & \textbf{Illustrative target} & \textbf{Method} \\
+\midrule
+Safety & Red-flag sensitivity & $\ge 99\%$, lower CI bound $\ge 97\%$ & Scripted vignettes \\
+Safety & Under-triage rate & $< 1\%$; zero tolerance for cardiac, stroke, sepsis, suicidal & Adjudicated review \\
+Safety & Time to human for urgent & $\le 30$ min & Timestamp audit \\
+Quality & Over-triage rate & Monitor; no hard cap & Vignette panel \\
+Equity & Sensitivity by language and literacy & Within 2 points of overall & Stratified vignettes \\
+Quality & Reply accuracy for administrative messages & $\ge 98\%$ & Sample audit \\
+Outcome & Complaints and near-misses & All reviewed & Incident log \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Use scripted patients.} Build a vignette library of 100 to 200
+messages with known acuity, written in colloquial language, with typos,
+across languages, including proxies and pediatric caregivers. Run them
+through the live system on a schedule. This is the only way to measure
+sensitivity for rare, dangerous presentations without waiting for them to
+occur. Rotate the vignettes so the system --- and its vendor --- cannot
+overfit to a fixed set.
+
+\textbf{Grade against clinical adjudication, not the agent's own labels.}
+Two clinicians should independently assign each vignette an acuity level;
+disagreements are adjudicated. The kappa is reported. A triage system that
+agrees with itself is not validated.
+
+\textbf{Compute the daily arithmetic.} At 3,000 messages a day, a
+red-flag prevalence of 2 percent yields 60 urgent messages. At 95 percent
+sensitivity, three are missed daily. At 99 percent, fewer than one every
+other day --- still too many to rely on the classifier alone. The design
+therefore needs a deterministic floor: explicit symptom rules that escalate
+regardless of the model's opinion, and a human safety net for messages that
+mention high-risk terms.
+
+\textbf{Measure what happens after the message.} Did the patient reach
+care? Did the escalation reach a human in time? Complaint logs and
+near-miss reports are leading indicators that no offline test set will
+capture.\section{Setting the oversight rule}
+
+Portal triage belongs at Tier~4, mode M1, with a deterministic safety floor.
+A workable rule set:
+
+\begin{itemize}
+  \item \textbf{Administrative messages may be automated} --- scheduling,
+        directions, records requests, refill status --- within narrow,
+        audited categories. Anything ambiguous goes to a human.
+  \item \textbf{All clinical advice is drafted by the agent and approved by
+        a nurse or clinician.} No autonomous clinical guidance, no dosing
+        recommendations, no diagnosis.
+  \item \textbf{Red-flag terms escalate deterministically.} Chest pain,
+        stroke symptoms, severe bleeding, suicidal ideation, infant fever,
+        pregnancy emergencies, and similar categories trigger immediate
+        human routing regardless of the model's classification. The list is
+        maintained by clinicians, tested, and versioned.
+  \item \textbf{Urgent messages have a named recipient and a clock.} Thirty
+        minutes for on-call review, with automatic re-escalation if the
+        first recipient does not respond.
+  \item \textbf{Every clinical reply carries a path to a human and an
+        emergency instruction.} The instruction is a backstop, not a
+        substitute for correct routing.
+  \item \textbf{A clinician can suspend the agent immediately.} The
+        authority is named in the charter and exercised without committee
+        approval.
+\end{itemize}
+
+The deterministic floor is the most important control. It converts a
+statistical judgment into a rule that cannot be argued away by a confident
+model. The floor will produce over-triage; that is the intended trade. The
+organization should budget for it rather than optimize it away.
+
+\section{Transparency and trust}
+
+Patients are entitled to know when an agent is involved in their care, and
+to a reliable way to reach a person. Two practices make this real:
+
+\begin{itemize}
+  \item \textbf{Disclose plainly.} A short statement on the portal and in
+        automated replies: this response was drafted with an AI assistant
+        and reviewed by [role]; reply ``human'' to reach a person. The
+        disclosure should be understandable to patients with low health
+        literacy and available in the languages the portal supports.
+  \item \textbf{Make escalation easy.} A single action should reach a human
+        during business hours and an on-call clinician after hours. If the
+        only path is a phone tree that ends in a voicemail, the disclosure
+        is fiction.
+\end{itemize}
+
+Trust is also a metric. Complaint volume, requests for human contact, and
+patient abandonment of threads after automated replies are signals about
+whether the agent is helping. They belong on the same dashboard as
+sensitivity and turnaround time.
+
+\section{What must be recorded}
+
+For each message, the record should include:
+
+\begin{itemize}
+  \item the message, its attachments, and the patient or proxy identity;
+  \item the classification, confidence, and the deterministic rules that
+        fired;
+  \item the draft reply and the final reply, with the diff;
+  \item the routing decision, recipient, and timestamps;
+  \item the human review: who, when, what they changed;
+  \item the outcome: patient response, escalation, or resolution;
+  \item for urgent threads, the full timeline from arrival to human
+        contact.
+\end{itemize}
+
+The urgent-thread timeline is the artifact regulators and safety officers
+will ask for first. It should be reconstructable without vendor
+assistance, and it should be reviewed in aggregate every week. A system
+that cannot show the time between a red-flag message and its human
+recipient is not monitoring triage; it is monitoring itself.
+
+\section{Monitoring}
+
+The monitoring plan for portal triage has four layers:
+
+\begin{itemize}
+  \item \textbf{Continuous:} red-flag messages pending past the service
+        level trigger an alert to the on-call supervisor; escalation
+        failures are treated as incidents.
+  \item \textbf{Weekly:} volume by category, over-triage rate, median time
+        to human contact, complaint themes, and the share of messages
+        routed administratively (a rising share may signal misrouting).
+  \item \textbf{Monthly:} the scripted-vignette run, with sensitivity
+        reported overall and by language, plus a random sample of 50
+        clinical threads scored against the triage rubric.
+  \item \textbf{Event-driven:} any change to the red-flag lexicon, the
+        classification model, the portal interface, or the nurse-staffing
+        model triggers a re-run of the vignette panel.
+\end{itemize}
+
+\section{Back to Riverside}
+
+Riverside rebuilt the system around the deterministic floor. A
+clinician-maintained red-flag lexicon was placed ahead of the classifier,
+so that any message mentioning chest pain, arm pain with exertion, stroke
+symptoms, or suicidal ideation escalated regardless of the model's output.
+Clinical replies were drafted and then approved by a nurse; automated
+responses were limited to scheduling and records. Every clinical reply
+carried an emergency instruction and a one-click path to a human. A
+library of 180 scripted vignettes, including colloquial and non-English
+phrasings, was run monthly, and 100 percent of urgent threads were
+reviewed for timeliness.
+
+Over-triage rose by roughly 20 percent, which the medical group accepted as
+the cost of the safety floor. Median time from urgent message to human
+contact fell to 12 minutes. The agent still handled most of the volume. It
+no longer decided, alone, whether a patient would be seen.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Portal triage is Tier~4: catastrophic, silent, high-volume, and
+        often the patient's only contact.
+  \item Sensitivity for red-flag conditions must approach one, with a
+        deterministic symptom floor that no model confidence can override.
+  \item Scripted patients are the only practical way to measure rare,
+        dangerous presentations; rotate them and stratify by language.
+  \item Accept over-triage as the price of safety and budget for it.
+  \item All clinical advice is human-approved; automation is confined to
+        administrative categories.
+  \item Escalation timeliness is the safety metric that matters most, and
+        it must be reconstructable from the record.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item What is your current time from an urgent portal message to a human
+        recipient, and how would you prove it?
+  \item Which red-flag terms would your clinicians insist on as
+        deterministic escalations, and who maintains the list?
+  \item If your agent's sensitivity for cardiac symptoms were 97 percent,
+        how many misses per month would that imply at your volume, and is
+        that acceptable?
+\end{enumerate}

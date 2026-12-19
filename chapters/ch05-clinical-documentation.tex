@@ -1,0 +1,330 @@
+% =========================================================================
+% Chapter 5
+% =========================================================================
+\chapter{The Scribe That Was Never Tired}
+\label{ch:documentation}
+
+\begin{chapterquote}
+The note is not a transcript. It is a legal document that happens to be
+written in the past tense.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+Ambient documentation is the most widely adopted agentic use case in
+clinical care, and the one most often evaluated badly. The pitch is
+irresistible: a clinician sees patients, the system listens, and a finished
+note appears. The clinician edits and signs. Hours return to the day.
+
+The pitch is often true. The question is what else returns with the hours.
+Notes are not clerical output. They drive downstream decisions, support
+billing, anchor legal defenses, and become the record other clinicians
+trust. An error in a note propagates into every one of those uses, and it
+does so quietly, because the note looks exactly like a correct one.
+
+\section{What the agent actually does}
+
+A documentation agent is a pipeline, not a single model. Understanding the
+stages is a prerequisite for evaluating it.
+
+\begin{enumerate}
+  \item \textbf{Capture.} Audio is recorded in the room or through a
+        telehealth session. Background conversation, family members, and
+        ambient noise are part of the signal.
+  \item \textbf{Transcription.} Speech is converted to text. Errors here
+        are usually visible --- names, medications, numbers --- but can
+        propagate silently when the language model ``corrects'' them.
+  \item \textbf{Structuring.} The transcript is organized into a note
+        template: history of present illness, review of systems, physical
+        exam, assessment and plan.
+  \item \textbf{Generation.} Text is drafted, often with the model filling
+        gaps from context, prior notes, or clinical plausibility.
+  \item \textbf{Presentation.} The draft is shown to the clinician for
+        editing and attestation.
+  \item \textbf{Filing.} The signed note enters the record; coding and
+        quality systems consume it.
+\end{enumerate}
+
+The critical property is that stages three and four invite the model to
+write what a note usually contains, not only what the encounter actually
+contained. That is what makes the output fluent, and it is what makes
+fabrication possible.
+
+\section{The case: the sentence that was never said}
+
+\begin{casebox}[Dr. Lena Ortiz, a note about breathing]
+Dr. Ortiz is a family physician in a three-clinic group. She adopted an
+ambient documentation agent in the fall and now uses it for about 26 visits
+a day. The system saves her roughly ninety minutes of documentation time
+daily, and she has come to trust it.
+
+In February, a 67-year-old patient with a history of heart failure came in
+with fatigue. During the visit he mentioned, in passing, that he got winded
+walking to the mailbox. The agent's note recorded the review of systems as
+``denies shortness of breath.'' The assessment described fatigue as
+multifactorial and recommended sleep hygiene. Dr. Ortiz, finishing charts
+at 7:40 that evening, read the assessment, changed one sentence, and
+signed.
+
+Two weeks later the patient was admitted with an exacerbation of heart
+failure. The hospitalist, reviewing the outpatient note, found no dyspnea
+documented and initially attributed the admission to dietary
+nonadherence.
+
+The post-visit review found that the transcript contained the patient's
+words about the mailbox. The negation had entered during structuring: the
+template's review-of-systems section pre-populated ``denies shortness of
+breath,'' and the model, reconciling the template with a brief mention,
+kept the template. No stage of the pipeline flagged a contradiction between
+the patient's statement and the structured field. Dr. Ortiz's review had
+focused on the assessment, where the error was invisible.
+
+The group's medical director asked the vendor for the system's
+``hallucination rate.'' The vendor reported 1.2 percent, measured on a set
+of notes rated by a language model against transcripts. The group's own
+review of 60 notes found clinically significant omissions in 9 of them ---
+15 percent. The two numbers were not describing the same thing.
+\end{casebox}
+
+The case contains the three failure types that matter most in
+documentation: \emph{fabrication} (content with no basis in the encounter),
+\emph{omission} (clinically significant content that was present and
+lost), and \emph{distortion} (content that is technically present but
+changed in meaning). The vendor's metric captured a narrow slice of the
+first and none of the others.
+
+\section{The failure inventory}
+
+Documentation agents fail in patterned ways. An evaluation that does not
+name the patterns will not measure them.
+
+\begin{itemize}
+  \item \textbf{Fabricated findings.} Physical exam elements not performed;
+        review-of-systems statements not elicited; vitals not taken;
+        counseling not delivered. The note reads as complete because
+        completeness is what it was trained to produce.
+  \item \textbf{Omissions.} Pertinent positives or negatives that were
+        mentioned and lost; medication changes; allergies; follow-up
+        instructions. Omissions are harder to see than fabrications because
+        the note looks shorter rather than wrong.
+  \item \textbf{Speaker and subject attribution.} Family members' remarks
+        recorded as the patient's; historical events dated to today;
+        another patient's context leaking in through copy-forward.
+  \item \textbf{Distortion.} ``Declined'' recorded for a test not offered;
+        ``stable'' for a condition worsening; severity softened by
+        euphemism.
+  \item \textbf{Temporal errors.} Wrong dates and durations, especially for
+        symptom onset and medication changes.
+  \item \textbf{Template and carry-forward artifacts.} Cloned text from
+        prior notes, boilerplate that inflates length, contradictions
+        between sections.
+  \item \textbf{Coding drift.} Documentation that supports a higher
+        evaluation-and-management level than the encounter justifies.
+  \item \textbf{Privacy failures.} Audio capture of family members or
+        bystanders without notice; transcripts retained longer than
+        necessary; recordings stored without consent.
+\end{itemize}
+
+Each pattern implies a measurement. Fabrication requires comparing the note
+to the encounter. Omission requires the same comparison in the other
+direction. Distortion requires a rubric that captures meaning, not word
+overlap. Coding drift requires an audit against encounter complexity.
+Privacy requires a data-flow review, not a model metric.
+
+\section{Designing the evaluation}
+
+The reference standard for a documentation note is the encounter itself. In
+practice, that means the transcript and audio, reviewed by a clinician who
+was not involved in the visit, using an explicit rubric. Where audio cannot
+be retained, observed encounters or dual review of the transcript serve as
+proxies.
+
+The evaluation should be stratified by specialty, visit type (new,
+follow-up, urgent, telehealth), and language. Two reviewers should score
+independently, with adjudication for disagreements and a reported agreement
+statistic. A sample of 200 notes supports useful claims about rates near 1
+to 2 percent; a sample of 30 does not.
+
+Table~\ref{tab:doc-metrics} gives an illustrative specification.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Illustrative evaluation specification for a documentation agent.}
+\label{tab:doc-metrics}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.62in}>{\raggedright\arraybackslash}p{1.40in}>{\raggedright\arraybackslash}p{0.92in}>{\raggedright\arraybackslash}p{1.02in}@{}}
+\toprule
+\textbf{Level} & \textbf{Metric} & \textbf{Illustrative target} & \textbf{Method} \\
+\midrule
+Statement & Fabrication rate (clinically significant) & $< 1\%$; zero for allergies, meds, exam & Transcript comparison \\
+Statement & Omission rate (clinically significant) & $< 2\%$ & Transcript comparison \\
+Section & Rubric completeness, by section & $\ge 95\%$ & Clinician rubric \\
+Artifact & Substantive edit rate & Trend; investigate spikes & Edit logging \\
+Artifact & Addendum rate within 7 days & Monitor & EHR \\
+Outcome & Clinician time saved & Measured, not assumed & Time study \\
+Outcome & Coding accuracy & Matched to encounter complexity & Coding audit \\
+Outcome & Patient complaints mentioning notes & Monitor & Complaint log \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three cautions about measurement:
+
+\textbf{Edit rate is not an error rate.} Clinicians edit for style,
+template conventions, and defensive documentation. A low edit rate may mean
+excellent drafting or exhausted reviewers. Pair edit data with sampled,
+rubric-based review.
+
+\textbf{Language-model judges are not clinician reviewers.} Automated
+grading can screen at scale, but it has known biases --- toward length,
+fluency, and its own preferences --- and must be validated against
+clinician judgments before it is trusted \citep{zheng2023}. For safety-
+critical statements, use humans.
+
+\textbf{Measure the dangerous categories separately.} A single note-level
+quality score lets a system that fabricates an allergy but writes
+beautiful prose look acceptable. Allergies, medications, exam findings, and
+the assessment and plan should be scored as their own categories, with
+tighter thresholds.\section{Setting the oversight rule}
+
+Documentation sits naturally at M1: the agent drafts, the clinician decides.
+But the case shows how easily M1 collapses into a signature without review.
+The oversight rule has to protect the decision, not just witness it.
+
+\begin{itemize}
+  \item \textbf{Attestation is mandatory and remains a clinical act.} The
+        signing clinician is the author of record. The system should make
+        that plain and should never auto-file a note.
+  \item \textbf{High-risk fields require explicit confirmation.} Allergies,
+        medications, problem list, and exam findings should be displayed
+        with their source (transcript, chart, or inference) and require an
+        affirmative action. Fields the model inferred rather than heard
+        should be labeled as inferred.
+  \item \textbf{Contradictions must surface, not resolve.} When the
+        transcript conflicts with a template field, the agent should show
+        both and ask the clinician to choose. Silent reconciliation is how
+        Dr. Ortiz's note acquired its false negative.
+  \item \textbf{Review telemetry is part of the record.} Time from
+        presentation to signature, edit volume, and the sections the
+        clinician actually opened are measurable signals of whether review
+        is real. They should be monitored like any other quality metric.
+  \item \textbf{Sampled audit continues after go-live.} A monthly sample of
+        150 notes, stratified by specialty and visit type, scored against
+        transcripts by independent reviewers. Seeded errors can supplement
+        the sample for reviewer calibration.
+\end{itemize}
+
+The capacity arithmetic is gentler than prior authorization because the
+reviewer is the author. The cost is attention, not headcount, and attention
+is exactly what the time savings are supposed to free. A program that
+converts every saved minute into an additional visit has removed the
+capacity that oversight depends on.
+
+\section{Consent, recording, and the boundaries of the room}
+
+Ambient capture raises questions that have nothing to do with model
+quality. Recording laws vary by state; some require the consent of all
+parties to a conversation, and clinical encounters often include family
+members, interpreters, and trainees. Organizational policy must specify
+who is notified, how consent is documented, and what happens when a patient
+declines. This is not legal advice; it is a reminder that the evaluation of
+a documentation agent includes a data-flow and consent review, not only a
+quality review.
+
+Three practical controls:
+
+\begin{itemize}
+  \item \textbf{Notice and opt-out.} Patients should know when ambient
+        capture is in use and have a workable alternative. The alternative
+        should not be so inconvenient that it functions as coercion.
+  \item \textbf{Minimization.} Retain audio only as long as necessary for
+        quality review and legal obligations. Transcripts and notes follow
+        the record retention schedule; raw audio often need not.
+  \item \textbf{Bystander protection.} The room is not a controlled
+        environment. Policies should address family members, interpreters,
+        and others whose voices are captured, and the vendor contract
+        should specify how such data are handled.
+\end{itemize}
+
+\section{The economics trap}
+
+Documentation agents are usually justified on time savings. The savings are
+real, and they create a governance hazard: organizations tend to book them
+twice. First as reduced documentation burden; then as additional clinical
+capacity. The second booking consumes the attention that made the first
+booking safe.
+
+The remedy is to treat oversight as a funded activity. If the agent saves
+ninety minutes a day, some of that time is the oversight budget --- reading
+high-risk fields, handling contradictions, reviewing sampled notes. The
+program should state the budget explicitly and measure whether it is being
+spent. A clinic that schedules sixteen more visits a week and signs notes in
+four seconds has not captured the savings; it has borrowed against them.
+
+\section{What must be recorded}
+
+For each note, the record should include:
+
+\begin{itemize}
+  \item the encounter identifier and note version;
+  \item the agent's draft, the signed note, and the diff between them;
+  \item the model and prompt versions active at generation;
+  \item the transcript reference (or hash), with audio retention governed
+        separately;
+  \item the provenance of high-risk fields (heard, chart-derived, or
+        inferred);
+  \item the attestation: who signed, when, and which sections were opened;
+  \item any contradiction flags shown and how they were resolved.
+\end{itemize}
+
+This record supports three later questions: what did the agent suggest, what
+did the clinician change, and what did the clinician have the opportunity to
+see. The third question is the one most organizations cannot answer, and it
+is the one that matters when a note is challenged.
+
+\section{Back to Dr. Ortiz}
+
+The group's remediation was modest and effective. The review-of-systems
+section was regenerated only from explicit statements in the transcript,
+with inferred content labeled and left blank rather than filled. A
+contradiction check compared transcript mentions against structured fields
+and surfaced conflicts at the top of the attestation screen. The note
+template stopped pre-populating exam findings for telehealth visits. The
+monthly audit moved to 150 notes scored by clinicians, and the vendor
+contract replaced the language-model quality score with human-scored
+fabrication and omission rates.
+
+Dr. Ortiz changed one habit: she now reads the history and review of
+systems before the assessment. The note that had hidden its error in plain
+sight became the reason the error was visible.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Documentation agents fail through fabrication, omission, and
+        distortion. Measure each separately; a single quality score hides
+        the ones that matter.
+  \item The reference standard is the encounter, not the vendor's test set.
+        Compare notes to transcripts with a clinical rubric.
+  \item Edit rates measure agreement, not correctness. Pair them with
+        sampled review.
+  \item Contradictions should surface to the clinician, never be resolved
+        silently by the model.
+  \item Consent, recording law, and bystander privacy are part of the
+        evaluation, not an afterthought.
+  \item Time savings fund oversight. Booking them twice is how quality
+        quietly erodes.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item In your documentation deployment, which sections are generated from
+        the transcript and which are inferred? Can a reviewer tell the
+        difference?
+  \item What is the median time from note presentation to signature among
+        your heaviest users, and what does it imply?
+  \item If you audited 150 notes against transcripts tomorrow, what would
+        you expect the omission rate to be, and who would own the result?
+\end{enumerate}

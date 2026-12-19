@@ -1,0 +1,121 @@
+% =========================================================================
+%  Evaluating and Governing Agentic AI in Healthcare: A Casebook
+%  Master document
+% =========================================================================
+\documentclass[10pt,twoside,openright]{book}
+
+% ---------- Fonts ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+
+% ---------- Layout ----------
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{%
+  paperwidth=6in, paperheight=9in,
+  inner=0.85in, outer=0.72in,
+  top=0.78in, bottom=0.82in,
+  headsep=14pt, footskip=26pt
+}
+
+% ---------- Math and tables ----------
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+
+% ---------- Graphics ----------
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+% ---------- Citations ----------
+\usepackage[round,authoryear]{natbib}
+
+% ---------- Metadata (edit here) ----------
+\newcommand{\booktitle}{Evaluating and Governing Agentic AI in Healthcare}
+\newcommand{\booksubtitle}{A Casebook}
+\newcommand{\authorname}{Author Name}
+
+% ---------- Book design ----------
+\usepackage{casebook}
+
+% ---------- Hyperlinks (load last) ----------
+\usepackage[%
+  colorlinks=true,
+  linkcolor=cbblue,
+  citecolor=cbaccent,
+  urlcolor=cbblue,
+  pdftitle={\booktitle: \booksubtitle},
+  pdfauthor={\authorname},
+  pdfsubject={Evaluation and governance of agentic AI in healthcare}
+]{hyperref}
+
+\setcounter{tocdepth}{1}
+\renewcommand{\bibname}{References}
+
+\begin{document}
+
+% =========================================================================
+%  Front matter
+% =========================================================================
+\frontmatter
+\input{frontmatter/titlepage}
+\input{frontmatter/copyright}
+\tableofcontents
+\input{frontmatter/preface}
+\input{frontmatter/howtouse}
+
+% =========================================================================
+%  Main matter
+% =========================================================================
+\mainmatter
+
+\part{Foundations of Evaluation}
+
+\input{chapters/ch01-agentic-turn}
+\input{chapters/ch02-metrics}
+\input{chapters/ch03-oversight-ladder}
+
+\part{Cases in Deployment}
+
+\input{chapters/ch04-prior-authorization}
+\input{chapters/ch05-clinical-documentation}
+\input{chapters/ch06-patient-portal}
+
+\part{Governance That Holds}
+
+\input{chapters/ch07-audit-trails}
+\input{chapters/ch08-patient-data}
+\input{chapters/ch09-monitoring}
+
+\part{The Operating Model}
+
+\input{chapters/ch10-governance-structures}
+\input{chapters/ch11-operating-model}
+
+% =========================================================================
+%  Appendices (numbered A--F; must precede \backmatter)
+% =========================================================================
+\appendix
+\input{backmatter/appendix-a-oversight-worksheet}
+\input{backmatter/appendix-b-evaluation-template}
+\input{backmatter/appendix-c-audit-schema}
+\input{backmatter/appendix-d-vendor-questionnaire}
+\input{backmatter/appendix-e-monitoring-spec}
+\input{backmatter/appendix-f-glossary}
+
+% =========================================================================
+%  Back matter
+% =========================================================================
+\backmatter
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\markboth{References}{References}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

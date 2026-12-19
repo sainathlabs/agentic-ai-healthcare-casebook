@@ -1,0 +1,91 @@
+% =========================================================================
+% Appendix C
+% =========================================================================
+\chapter{Audit-Trail Schema}
+\label{app:audit-schema}
+
+\noindent
+This schema is a starting point for Chapters~7 and~9. Adapt field names and
+retention classes to your systems and legal requirements. The governing
+principle is: store references and hashes, not copies, and record the human
+decision in the same timeline as the agent's actions.
+
+\section*{Field definitions}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.02in}>{\raggedright\arraybackslash}p{0.68in}>{\raggedright\arraybackslash}p{1.41in}>{\raggedright\arraybackslash}p{0.60in}@{}}
+\toprule
+\textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Retention} \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textbf{Run identity}} \\
+run\_id & string & Unique identifier for the execution & A \\
+session\_id & string & Session or conversation grouping & A \\
+started\_at & timestamp & ISO-8601, synchronized source & A \\
+completed\_at & timestamp & End of the run & A \\
+trigger & enum & Order, message, schedule, manual & A \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Context}} \\
+actor\_id & string & User or system that initiated & A \\
+patient\_ref & string & Internal identifier; no name & A \\
+encounter\_ref & string & Encounter or message reference & A \\
+purpose & enum & Care, payment, operations & A \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Model and configuration}} \\
+model\_id & string & Vendor model identifier & A \\
+model\_version & string & Exact version or build & A \\
+prompt\_template\_id & string & Template identifier & A \\
+prompt\_hash & hash & Hash of the rendered prompt & A \\
+config\_version & string & Thresholds, tools, retrieval policy & A \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Inputs and retrieval}} \\
+input\_refs & list & Document IDs retrieved, with hashes & A \\
+retrieval\_policy & string & Version of the scope rules & A \\
+source\_versions & list & Policy ID, version, effective date & A \\
+retrieval\_warnings & list & OCR failures, timeouts, low confidence & A \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Generation and tools}} \\
+output\_hash & hash & Hash of the produced artifact & A \\
+output\_ref & string & Storage pointer, access-controlled & A \\
+confidence & decimal & Score and calibration version & A \\
+tool\_calls & list & Name, parameter hash, response code, time & A \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Human actions}} \\
+reviewer\_id & string & Who reviewed & A \\
+reviewed\_at & timestamp & When the artifact was opened & A \\
+action & enum & Accept, edit, reject, escalate & A \\
+diff\_ref & string & Pointer to the edit diff & A \\
+fields\_viewed & list & Sections opened before signing & B \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Outcome}} \\
+final\_state & enum & Submitted, escalated, closed, voided & A \\
+external\_response & string & Payer response, portal receipt & A \\
+incident\_flag & boolean & Linked incident, if any & A \\
+outcome\_notes & text & Free-text follow-up (no PHI) & B \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section*{Retention classes}
+
+\begin{itemize}
+  \item \textbf{A:} six years minimum or per legal schedule; extend under
+        legal hold; access restricted to audit and compliance roles.
+  \item \textbf{B:} three years; may be aggregated or de-identified after
+        review.
+  \item \textbf{C:} ninety days; operational debugging only.
+  \item \textbf{D:} de-identified or aggregate; retained indefinitely for
+        quality improvement.
+\end{itemize}
+
+\section*{Integrity requirements}
+
+\begin{itemize}
+  \item Append-only storage; hash chain across entries.
+  \item Synchronized clocks; record the time source.
+  \item All reads of patient-level audit data are themselves logged.
+  \item Export in a machine-readable format at least monthly, stored under
+        the organization's control.
+\end{itemize}

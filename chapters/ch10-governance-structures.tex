@@ -1,0 +1,320 @@
+% =========================================================================
+% Chapter 10
+% =========================================================================
+\chapter{Who Decides?}
+\label{ch:governance}
+
+\begin{chapterquote}
+A committee that cannot say no is a committee that has already said yes.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+Every organization that deploys an agent eventually confronts the question
+of authority. Who approved this? Who can pause it? Who signs when the
+vendor changes the model? The answers are often unclear, and the lack of
+clarity is not an administrative inconvenience. It is the mechanism by
+which unsafe systems reach patients.
+
+This chapter describes the governance architecture: the bodies, the
+decision rights, the policy content, the inventory, the procurement
+controls, and the regulatory context. It ends with the case of an
+organization whose committee discovered, too late, that it had been
+advisory in name and powerless in fact.
+
+\section{The case: a committee without authority}
+
+\begin{casebox}[Halstead Health System, the inventory that found itself]
+Halstead Health System formed an AI governance committee in the spring. It
+had fourteen members, a rotating chair, quarterly meetings, and a charter
+that described its role as ``providing oversight and strategic guidance
+for artificial intelligence initiatives.''
+
+By the following spring, the committee had reviewed eleven vendor
+presentations and approved two pilots. It had never rejected a proposal.
+It had no inventory of AI systems in use, no risk-tiering method, and no
+authority over procurement: departments bought tools through their own
+budgets, and IT security reviewed them as ordinary software.
+
+In April, a revenue-cycle director purchased a prior authorization agent
+and deployed it to two clinics. The committee learned about it from a
+newspaper article about denials. When the chair asked who had approved the
+deployment, the answer was a purchasing signature and an IT security
+review that had checked network access but not clinical appropriateness.
+
+The committee commissioned an inventory. It found 23 AI-enabled systems in
+use, six of which no one on the committee had heard of. Two were running
+under contracts that predated the organization's BAA template. One was a
+documentation pilot that had been ``temporarily'' extended for eleven
+months.
+
+The board's question was blunt: what exactly does this committee govern?
+The honest answer was: presentations.
+\end{casebox}
+
+Halstead's committee failed in a common way. It had been given a mandate
+without decision rights, a charter without a definition of scope, and a
+membership without the authority to compel disclosure. Governance without
+power is a form of optimism.
+
+\section{The governance architecture}
+
+A workable architecture separates four functions: \emph{oversight}
+(setting risk appetite and holding the program accountable),
+\emph{decision-making} (approving, conditioning, or rejecting specific
+uses), \emph{operation} (running the systems day to day), and
+\emph{assurance} (independent review of whether the controls work). Most
+organizations blend these in one committee and then wonder why it cannot
+keep up.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Governance bodies and their decisions.}
+\label{tab:governance-bodies}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.15in}>{\raggedright\arraybackslash}p{1.75in}>{\raggedright\arraybackslash}p{0.85in}@{}}
+\toprule
+\textbf{Body} & \textbf{Decides} & \textbf{Cadence} \\
+\midrule
+Board or executive risk committee & Risk appetite; Tier~4 approvals; major incidents & Quarterly \\
+AI governance committee & Policy; inventory; tiers; Tier~3 approvals; monitoring review & Monthly \\
+Clinical safety review & Clinical validity; oversight design; safety events & As needed \\
+Privacy and security review & Data flows; BAA; threat model; incidents & As needed \\
+Procurement and legal & Contract terms; vendor due diligence & Per acquisition \\
+Operational owner & Day-to-day use; escalations; first-line monitoring & Continuous \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Membership matters less than decision rights. The AI governance committee
+should include, at minimum, the chief medical information officer or chief
+medical officer, nursing leadership, compliance, privacy, security, legal,
+quality and patient safety, and a patient representative. It should have a
+standing analytical capability --- someone who can read an evaluation
+dossier and interrogate a vendor's numbers --- and a direct line to the
+board.
+
+\section{Decision rights}
+
+Decision rights should be written down, tiered, and known to the people who
+might otherwise route around them. A workable scheme:
+
+\begin{itemize}
+  \item \textbf{Tier~1--2 systems} are approved by the operational owner
+        with clinical sign-off and a security review, and registered in the
+        inventory within five business days. The committee reviews them in
+        aggregate.
+  \item \textbf{Tier~3 systems} require committee approval, supported by an
+        evaluation dossier, an oversight charter, and a monitoring plan.
+  \item \textbf{Tier~4 systems} require committee approval and board
+        notification before go-live. The board receives the risk
+        assessment, the oversight design, and the stop-authority name.
+  \item \textbf{Any committee member} can request a pause for a safety
+        concern; the chair must convene within five business days. The
+        operational owner can pause immediately and inform the chair.
+  \item \textbf{No procurement} of an AI-enabled system proceeds without an
+        inventory entry and a tier assignment. This is the rule that closes
+        the Halstead gap.
+\end{itemize}
+
+The last rule is the most important and the hardest to enforce, because it
+requires procurement, finance, and IT to act as gatekeepers. It is worth
+the friction. An organization that cannot list its agents cannot govern
+them.
+
+\section{Policy content}
+
+The committee's policy should be short enough to read and specific enough
+to enforce. The essential elements:
+
+\begin{itemize}
+  \item \textbf{Scope and definitions.} What counts as an agentic system,
+        and which systems are exempt (with reasons).
+  \item \textbf{Inventory and registration.} What must be registered, by
+        whom, within what time, with what fields.
+  \item \textbf{Risk tiering.} The method, the thresholds, and who assigns
+        the tier.
+  \item \textbf{Approval gates.} The dossier required for each tier, and
+        the bodies that must sign.
+  \item \textbf{Oversight.} The requirement for an oversight charter and
+        the standards for review.
+  \item \textbf{Data and privacy.} The BAA requirement, data-map review,
+        and minimum-necessary standards.
+  \item \textbf{Monitoring and incident response.} The metrics, the
+        cadence, the trigger list, and the notification path.
+  \item \textbf{Vendor management.} Contract clauses, change notification,
+        audit rights, and termination assistance.
+  \item \textbf{Training.} Who must be trained on what, before using or
+        supervising an agent.
+  \item \textbf{Patient communication.} Disclosure standards and the
+        process for responding to questions and complaints.
+  \item \textbf{Enforcement.} What happens when a system is deployed
+        without approval, including the authority to suspend it and the
+        consequences for the responsible unit.
+\end{itemize}
+
+The policy should be reviewed annually and whenever a material incident
+occurs. Its version history is itself evidence of governance.
+
+\section{The inventory}
+
+The inventory is the committee's source of truth. Each entry should record:
+
+\begin{itemize}
+  \item the system name, vendor, and version;
+  \item the use case, the affected population, and the workflow it touches;
+  \item the risk tier and its rationale;
+  \item the operational owner and the clinical owner;
+  \item the data sources and the data map reference;
+  \item the approval date, the dossier location, and the oversight charter;
+  \item the last evaluation date and the next scheduled revalidation;
+  \item the monitoring plan and the last review;
+  \item the status: proposed, pilot, production, suspended, retired.
+\end{itemize}
+
+The inventory should be reconciled against procurement records, IT asset
+lists, and vendor invoices at least annually. The reconciliation is how
+zombie agents are found. Halstead's six unknown systems would have surfaced
+in the first pass.\section{Vendor due diligence and contracting}
+
+The committee does not need to become a procurement office, but it must set
+the evidence standard. A vendor package for an agentic system should
+include:
+
+\begin{itemize}
+  \item \textbf{Evidence of evaluation} at the level the use case requires:
+        population, reference standard, sample size, confidence intervals,
+        subgroup performance, failure taxonomy, and the operating point
+        (Chapter~2).
+  \item \textbf{A system card} describing the model, its training data
+        sources, known limitations, intended use, and update history
+        \citep{mitchell2019}.
+  \item \textbf{A security assessment} covering data flows, subprocessors,
+        access controls, logging, incident history, and testing.
+  \item \textbf{Contract terms} that make the governance operable: audit
+        rights, log export and retention, change notification, data-use
+        restrictions, BAA, performance service levels, and termination
+        assistance (Chapters~7--9).
+  \item \textbf{Reference deployments} the organization can call, ideally
+        in a similar setting and with similar patient populations.
+\end{itemize}
+
+The contract should include explicit kill criteria for the pilot: the
+conditions under which the organization will stop, written before
+enthusiasm dominates. A pilot without pre-agreed failure conditions is a
+procurement with a delay.
+
+\section{The regulatory context}
+
+Regulation of AI in healthcare is evolving and jurisdiction-specific. The
+committee needs a working map, not a law degree.
+
+\textbf{United States: devices.} The FDA regulates software that meets the
+definition of a medical device, based on intended use and claims. Its
+AI/ML software-as-a-medical-device action plan set out a lifecycle approach
+to regulation \citep{fda2021}, and its guidance on predetermined change
+control plans describes how manufacturers can specify anticipated model
+changes in advance \citep{fdaPCCP2024}. Whether a particular agent is a
+regulated device depends on what it is intended to do and how it is
+marketed; that determination belongs with counsel and regulatory affairs,
+not with the procurement team.
+
+\textbf{United States: health IT transparency.} The ONC's HTI-1 final rule
+introduced transparency requirements for decision support interventions in
+certified health IT, including algorithm source attributes and
+explanatory information \citep{oncHTI2024}. Organizations purchasing
+certified EHR functionality should expect these disclosures and use them.
+
+\textbf{European Union.} The EU Artificial Intelligence Act establishes a
+risk-based framework with phased obligations running through 2027; several
+healthcare uses fall into the high-risk category, with requirements for
+risk management, data governance, documentation, human oversight, and
+post-market monitoring \citep{euAIAct2024}. Organizations operating in
+Europe, or serving European patients, need a jurisdiction-specific
+assessment.
+
+\textbf{States and payers.} A growing number of states have enacted or
+proposed requirements that utilization review decisions be made by
+licensed clinicians, with AI in an advisory role, and several require
+disclosure or reporting of AI use. Payer contracts add their own terms.
+These requirements change frequently; the compliance function should own a
+regulatory watch and report changes to the committee.
+
+\textbf{International guidance.} The World Health Organization's guidance
+on the ethics and governance of AI for health, and its later regulatory
+considerations, provide a useful frame for organizations operating across
+jurisdictions \citep{who2021,who2023}.
+
+The regulatory question the committee should ask about every system is
+simple: if this system were wrong tomorrow, which regulator, contract, or
+accreditor would have something to say about it? The answer determines the
+documentation standard.
+
+\section{Equity and the patient voice}
+
+Governance that excludes patients tends to miss the failures patients
+experience. Three practices help:
+
+\begin{itemize}
+  \item \textbf{A patient or community representative on the committee},
+        with a real vote on Tier~3 and Tier~4 decisions, not observer
+        status.
+  \item \textbf{Equity review as part of the dossier}: subgroup
+        performance, language access, accessibility for patients with
+        disabilities, and the channels through which affected communities
+        can complain.
+  \item \textbf{Patient-facing testing} before launch: comprehension of
+        disclosures, usability of the human-escalation path, and the
+        experience of patients with low health literacy.
+\end{itemize}
+
+The WHO guidance is explicit that ethics and governance are not
+afterthoughts to deployment \citep{who2021}. The committee's patient
+representative is the mechanism that keeps that principle from remaining a
+sentence in a framework document.
+
+\section{Back to Halstead}
+
+Halstead rewrote the committee's charter in three pages. It defined the
+inventory, the tiers, the decision rights, and the procurement gate. The
+committee gained the authority to suspend any system pending review, and
+the board received a quarterly report with the inventory, the approvals,
+the suspensions, and the incidents.
+
+The first year was unglamorous: 23 systems registered, two suspended
+pending evaluation, one retired, four approved with conditions. The prior
+authorization agent was brought under the oversight rule from Chapter~4
+and passed after remediation. The documentation pilot was converted to a
+proper deployment with a 150-note monthly audit.
+
+The chair's summary to the board was that the committee had finally become
+boring. Boring, in governance, is the goal.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Separate oversight, decision-making, operation, and assurance; one
+        committee cannot do all four well.
+  \item Write decision rights by tier, and give the committee the power to
+        pause and the procurement gate that makes the inventory real.
+  \item Policy should cover scope, inventory, tiering, gates, oversight,
+        data, monitoring, vendors, training, patient communication, and
+        enforcement.
+  \item Contract for evidence and operability: evaluation, system cards,
+        audit rights, change notice, BAA, and kill criteria.
+  \item Map the regulatory context by jurisdiction and intended use; do not
+        rely on the vendor's characterization.
+  \item Give patients a vote, not an observer seat.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item Could your governance committee say no to a system the chief
+        executive wants? What would happen if it did?
+  \item Which systems in your organization were purchased without a
+        clinical review, and how would you find them?
+  \item Which regulator or accreditor would have something to say if your
+        highest-risk agent failed tomorrow, and is the documentation ready?
+\end{enumerate}

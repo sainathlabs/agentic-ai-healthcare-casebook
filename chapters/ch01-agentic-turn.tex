@@ -1,0 +1,290 @@
+% =========================================================================
+% Chapter 1
+% =========================================================================
+\chapter{When Software Starts Acting}
+\label{ch:agentic-turn}
+
+\begin{chapterquote}
+A model that is wrong returns a number. An agent that is wrong files a
+form.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+The first generation of healthcare artificial intelligence was judged like a
+test: give the model a case, compare its answer to the answer key, compute a
+score. That habit is hard to break, and it is now dangerous. The systems
+arriving in hospitals and health plans do not stop at answering. They read
+the chart, assemble the packet, and press submit. They draft the note and
+place it in the chart for signature. They answer the patient's portal message
+and, sometimes, schedule the visit.
+
+When software starts acting, the question changes. It is no longer only
+\emph{was the answer correct?} It becomes \emph{was the action correct, was it
+reviewed, and can we prove what happened?} Those are evaluation and
+governance questions, and they are the subject of this book.
+
+\section{The meeting after the pilot}
+
+\begin{casebox}[Meridian Health, six weeks after go-live]
+Meridian Health is a three-hospital system with 1,100 affiliated physicians.
+Its revenue-cycle division purchased an agentic prior authorization product
+to handle imaging requests, which consume thousands of coordinator hours a
+year. The agent reads the patient's chart, matches the request against the
+payer's coverage criteria, drafts a clinical justification letter, and
+submits the packet through the payer's portal. Requests that clear a
+confidence threshold are submitted automatically. The rest are routed to a
+coordinator for review.
+
+The pilot was declared a success. In six weeks the agent submitted 4,180
+requests, 71 percent of them without human review. The denial rate for
+imaging fell from 13.8 percent to 9.6 percent. The board saw a slide with a
+downward line and a dollar figure.
+
+Then a radiology scheduler noticed that two patients had been waiting more
+than a week for magnetic resonance imaging that should have been approved
+in three days. A compliance officer ordered an audit of 120 randomly
+selected auto-submissions. The audit found eleven packets with material
+problems: five cited a coverage policy version the payer had retired months
+earlier; three omitted documented conservative therapy that the criteria
+required; two were submitted under the wrong plan identifier; one was a
+duplicate.
+
+The vendor's validation report was not wrong. It reported 96.4 percent
+field-level extraction accuracy on a test set built from historical charts.
+Every field in the failing packets had, in fact, been extracted correctly.
+The problems lived between the fields: in the policy the agent consulted,
+in the evidence it chose not to include, in the plan it selected, in the
+absence of a human who knew what a complete packet looked like.
+
+The chief medical officer asked the question that defines this book.
+\emph{What exactly did we approve, and on what evidence?}
+
+Nobody could answer. The contract described features. The pilot report
+described volume and denial rate. No document described the workflow, the
+failure modes, the oversight rule for the confidence threshold, or the
+reconstruction path for a single submission. The system was suspended for
+three weeks while the team rebuilt what should have existed before go-live.
+\end{casebox}
+
+The Meridian case is fictional, but the pattern is not. The failures were
+not failures of model accuracy. They were failures of \emph{evaluation
+design} --- nobody had measured the things that could go wrong in the
+workflow --- and of \emph{governance} --- nobody owned the threshold, the
+policy pipeline, or the audit trail. The vendor had answered the question it
+was asked. The organization had not asked the right one.
+
+\section{What makes a system agentic}
+
+The word \emph{agent} is used loosely in healthcare, so it is worth being
+precise. We use \emph{agentic AI} to mean software that plans and executes
+multi-step tasks toward a goal, using tools and access to data, with limited
+human intervention. Three features matter:
+
+\begin{itemize}
+  \item \textbf{Multi-step planning.} The system decides what to do next,
+        rather than executing a single fixed function.
+  \item \textbf{Tool use.} It calls other systems --- the electronic health
+        record, a payer portal, a scheduling API --- and acts through them.
+  \item \textbf{Bounded autonomy.} It can complete part or all of a task
+        without a human in the execution path, even if a human reviews the
+        result afterward.
+\end{itemize}
+
+Conversational assistants that only produce text are not, by this
+definition, agentic in the consequential sense. But the boundary is blurry,
+and it is moving. A documentation system that retrieves the medication list,
+drafts an assessment, and files the note for signature is agentic enough to
+require the disciplines in this book, even though a clinician still signs.
+
+It helps to distinguish levels of action. Table~\ref{tab:autonomy-levels}
+describes five levels, with examples and the failure each level makes
+possible. The levels are not a maturity model. Higher is not better. The
+right level is the lowest one that delivers the value, because every step up
+the ladder buys capability at the price of a new failure mode.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Levels of action, with characteristic failure modes.}
+\label{tab:autonomy-levels}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.48in}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}p{1.08in}>{\raggedright\arraybackslash}p{1.14in}@{}}
+\toprule
+\textbf{Level} & \textbf{What the system does} & \textbf{Example} & \textbf{Characteristic failure} \\
+\midrule
+L0 & Scores or flags; takes no action & Readmission risk score & Miscalibration, bias, drift \\
+L1 & Drafts text for human use & Ambient note, discharge summary draft & Fabricated or omitted content; reviewer fatigue \\
+L2 & Prepares an action for approval & Prior authorization packet awaiting sign-off & Rubber-stamp approval; automation bias \\
+L3 & Acts within a bounded scope, with sampling & Auto-submitting low-risk imaging requests & Stale rules, wrong patient or plan, volume amplification \\
+L4 & Plans and executes across tools & Portal agent that triages and schedules & Compounding error, missed escalation, scope creep \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Most healthcare deployments in the middle of this decade sit at L1 and L2:
+the agent drafts, a human signs. That is a sensible place to be, but it is
+not a safe harbor. The signature is only meaningful if the human has the
+time and information to disagree, and the organization has a way to know
+whether they did.
+
+\section{Four shifts that break the old playbook}
+
+The evaluation and governance methods built for predictive models do not
+transfer to agents without modification. Four shifts explain why.
+
+\subsection{From model to workflow}
+
+A predictive model is evaluated as a model: discrimination, calibration,
+performance in subgroups, stability over time. An agent is evaluated as a
+workflow. The question is not only whether the fields were extracted
+correctly, but whether the packet was complete, the policy current, the plan
+correct, the submission timely, and the downstream outcome acceptable. At
+Meridian, all the model metrics were fine and the workflow still failed.
+
+This shift has a practical consequence for procurement. A vendor's
+validation report describes the engine. The organization is buying the
+whole car: engine, brakes, steering, and the road it will be driven on. The
+evaluation dossier must cover the whole vehicle.
+
+\subsection{From point error to trajectory error}
+
+An error in a predictive model is a point: one case, one wrong score. An
+error in an agent is a trajectory. A retrieval step returns the wrong
+policy, the extraction step faithfully extracts from it, the drafting step
+writes a coherent letter, and the submission step sends it. Every
+subsequent step is correct given the first error, which makes the failure
+hard to see and easy to defend.
+
+Step-level reliability compounds. If each of eight dependent steps succeeds
+95 percent of the time, the end-to-end success rate is $0.95^8 \approx 0.66$
+--- roughly one failure in three, even though every individual step looks
+strong. Real systems do better than independence when steps share context,
+and worse when their errors are correlated. Either way, the arithmetic is
+sobering: an agent with impressive per-step accuracy can have a mediocre
+end-to-end record.
+
+\subsection{From static validation to continuous evaluation}
+
+A predictive model's validation set ages slowly. An agent's environment
+changes weekly. Payer policies are revised. The electronic health record
+upgrades and changes the shape of the notes the agent reads. Coding rules
+shift. The vendor pushes a model update on its own schedule. Staff learn
+the agent's quirks and route work around them. A validation performed at
+go-live describes a world that no longer exists six months later.
+
+Continuous evaluation does not mean watching a dashboard. It means
+maintaining a living test set, sampling production work against a gold
+standard, tracking the signals humans generate when they correct the agent,
+and re-running the evaluation whenever the system, the policy, or the
+population changes.
+
+\subsection{From approval to lifecycle governance}
+
+Classical governance treated AI procurement as a gate: review the vendor,
+sign the contract, approve the deployment. An agent requires a lifecycle:
+an inventory of what is deployed and where; a risk tier for each use; a
+pre-deployment evaluation dossier; an oversight charter naming who reviews
+what; an audit trail; a monitoring plan with triggers; an incident process;
+and a retirement decision. Approval is one point on the loop, not the loop
+itself.
+
+\section{Three loops}
+
+Figure~\ref{fig:three-loops} shows the operating model this book uses. Three
+loops have to close for a deployment to be governable.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm,
+  loopbox/.style={draw=cbblue, thick, rounded corners=2pt,
+    fill=cbblue!4, text width=3.45in, align=left, inner sep=7pt,
+    font=\small}
+]
+\node[loopbox] (m) {\textbf{Measurement loop.} Are the outputs correct?
+  Metrics, gold standards, sampling, subgroup performance, calibration.};
+\node[loopbox, below=of m] (o) {\textbf{Oversight loop.} Who checks the work,
+  how often, with what authority? Review design, workload, escalation.};
+\node[loopbox, below=of o] (a) {\textbf{Accountability loop.} Who owns the
+  outcome, and what is recorded? Audit trails, incident review, vendor
+  accountability.};
+\draw[-{Stealth[length=2mm]}] (m.south) -- (o.north);
+\draw[-{Stealth[length=2mm]}] (o.south) -- (a.north);
+\draw[-{Stealth[length=2mm]}, rounded corners=8pt]
+  (a.west) -- ++(-0.42,0) |- (m.west);
+\end{tikzpicture}
+\caption{The three loops of agent governance. The outer arrow returns
+learning from accountability to measurement: incidents and audit findings
+change what is measured and how.}
+\label{fig:three-loops}
+\end{figure}
+
+The \textbf{measurement loop} answers whether the agent's outputs are
+correct, at the level that matters: field, artifact, workflow, and patient
+outcome. It requires a gold standard, a sampling plan, and honesty about
+what the numbers do not cover.
+
+The \textbf{oversight loop} answers who checks the work. It sets the level
+of human involvement per task, designs the review so that it is meaningful
+rather than ceremonial, matches review capacity to review volume, and
+defines escalation when the reviewer is unsure.
+
+The \textbf{accountability loop} answers who owns the outcome and what is
+recorded. It specifies the audit trail, the incident process, the reporting
+line, and the contractual obligations of the vendor.
+
+The loops are connected. Measurement without oversight produces reports
+nobody acts on. Oversight without accountability produces reviewers who
+cannot be evaluated or defended. Accountability without measurement
+produces logs of a process nobody understands.
+
+\section{How the cases work}
+
+Each case in Part~II follows the same five moves, which mirror the loops:
+
+\begin{enumerate}
+  \item \textbf{Map the workflow.} What the agent does, step by step, and
+        where humans sit in the sequence.
+  \item \textbf{Inventory the failure modes.} What can go wrong, at which
+        step, with what severity and reversibility.
+  \item \textbf{Design the evaluation.} What to measure, against what
+        standard, with what sampling and subgroup analysis.
+  \item \textbf{Set the oversight rule.} Who reviews which outputs, with
+        what authority, and how workload is kept feasible.
+  \item \textbf{Record the decision.} What goes into the dossier, the
+        audit trail, and the monitoring plan.
+\end{enumerate}
+
+Chapters 7 through 9 zoom into the third loop --- audit trails, data
+protection, and monitoring --- because those are the disciplines most often
+declared and least often implemented. Chapters 10 and 11 assemble the pieces
+into an operating model and a phased plan.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Agentic AI acts through tools and multi-step plans; the unit of
+        evaluation is the workflow, not the model.
+  \item Step-level accuracy compounds: eight steps at 95 percent yield about
+        66 percent end-to-end success.
+  \item The failures that hurt patients are often not model failures but
+        workflow failures: stale policy, missing evidence, wrong patient
+        context, absent escalation.
+  \item Oversight level is a per-task design decision, not a property of the
+        vendor, and not a maturity contest.
+  \item Governance is a lifecycle of three loops: measurement, oversight,
+        and accountability.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item Where in your organization does an agent already take an action
+        without a named human owner? Who would answer the chief medical
+        officer's question in the Meridian case?
+  \item Which of your current vendor evaluations could be reproduced on
+        production data six months after go-live?
+  \item What would your board need to see before approving L3 autonomy ---
+        bounded, sampled action without per-item review?
+\end{enumerate}

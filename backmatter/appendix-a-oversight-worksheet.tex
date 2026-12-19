@@ -1,0 +1,135 @@
+% =========================================================================
+% Appendix A
+% =========================================================================
+\chapter{Oversight Triage Worksheet}
+\label{app:oversight-worksheet}
+
+\noindent
+This worksheet converts Chapter~3's method into a one-page record. Complete
+one per agent, per task. Attach it to the deployment dossier and version it
+with the oversight charter.
+
+\section*{1. Identification}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.55in}>{\raggedright\arraybackslash}p{2.60in}@{}}
+\toprule
+System name & \hrulefill \\
+Vendor and version & \hrulefill \\
+Task covered & \hrulefill \\
+Operational owner & \hrulefill \\
+Clinical owner & \hrulefill \\
+Date and version & \hrulefill \\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\section*{2. Worst plausible harm}
+
+Mark the most severe harm that a reasonable person could foresee if the
+agent failed at this task.
+
+\begin{itemize}
+  \item[$\bigcirc$] No patient harm; inconvenience or rework.
+  \item[$\bigcirc$] Temporary harm, fully reversible.
+  \item[$\bigcirc$] Serious harm, reversible with effort, or significant
+        delay in care.
+  \item[$\bigcirc$] Permanent harm, irreversible harm, or death.
+\end{itemize}
+
+\section*{3. Modifiers}
+
+\begin{itemize}
+  \item[$\bigcirc$] Errors are easily detected before harm.
+  \item[$\bigcirc$] Errors are detectable only with diligence.
+  \item[$\bigcirc$] Errors are silent until the patient deteriorates.
+  \item[$\bigcirc$] The agent acts at high volume (thousands of cases).
+  \item[$\bigcirc$] The affected population includes vulnerable groups
+        (children, cognitively impaired adults, limited English
+        proficiency, behavioral health).
+  \item[$\bigcirc$] Evidence for this use case is immature (no independent
+        evaluation, small sample, new vendor).
+\end{itemize}
+
+\section*{4. Tier and minimum mode}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.60in}>{\raggedright\arraybackslash}p{1.85in}>{\raggedright\arraybackslash}p{1.55in}@{}}
+\toprule
+\textbf{Tier} & \textbf{Profile} & \textbf{Minimum mode} \\
+\midrule
+1 & Low severity, reversible, detectable & M3; M4 only if bounded \\
+2 & Temporary harm possible & M2, or M3 with flagged-subset review \\
+3 & Serious harm possible; hard to reverse & M2; M1 for high-risk items \\
+4 & Irreversible or catastrophic & M1; no autonomous action \\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\vspace{4pt}
+\noindent
+Assigned tier: \rule{0.6in}{0.4pt} \hspace{12pt}
+Assigned mode: \rule{0.6in}{0.4pt} \hspace{12pt}
+Rationale: \hrulefill
+
+\section*{5. Review design}
+
+\begin{itemize}
+  \item Reviewer role and credentials: \hrulefill
+  \item What the reviewer sees (provenance, high-risk fields, uncertainty):
+        \hrulefill
+  \item Required actions (explicit confirmations): \hrulefill
+  \item Sampling: random \rule{0.5in}{0.4pt}\% ; targeted \rule{0.5in}{0.4pt}\%
+  \item Sample size rationale (error rate to detect): \hrulefill
+  \item Review quality measures (time, override, seeded errors): \hrulefill
+\end{itemize}
+
+\section*{6. Capacity check}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.20in}>{\raggedright\arraybackslash}p{2.00in}@{}}
+\toprule
+Daily review volume (items) & \\
+Minutes per review & \\
+Daily reviewer-hours required & \\
+Available reviewer-hours & \\
+Feasible? (circle) & Yes \quad No \\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\vspace{4pt}
+\noindent
+If not feasible, reduce scope or change mode before go-live.
+
+\section*{7. Escalation and stop authority}
+
+\begin{itemize}
+  \item Abstention conditions: \hrulefill
+  \item Escalation recipient (named role): \hrulefill
+  \item Service level: \hrulefill
+  \item Who can suspend the agent immediately: \hrulefill
+  \item How suspension is executed: \hrulefill
+\end{itemize}
+
+\section*{8. Sign-off}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.75in}>{\raggedright\arraybackslash}p{1.20in}>{\raggedright\arraybackslash}p{1.00in}@{}}
+\toprule
+\textbf{Role} & \textbf{Name} & \textbf{Date} \\
+\midrule
+Operational owner & & \\
+Clinical owner & & \\
+AI governance chair & & \\
+\bottomrule
+\end{tabular}
+\endgroup

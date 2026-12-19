@@ -1,0 +1,359 @@
+% =========================================================================
+% Chapter 8
+% =========================================================================
+\chapter{When the Agent Reads Everything}
+\label{ch:data}
+
+\begin{chapterquote}
+The agent needs the chart to help the patient. The chart is the patient.
+These two facts are in permanent tension.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+An agent that cannot see the record cannot do clinical work. Prior
+authorization requires the history; documentation requires the encounter;
+triage requires the message and the chart behind it. So organizations grant
+broad access, and the agent reads everything in its path: notes, scanned
+documents, messages, medication lists, sometimes records from other
+institutions. The access is the point. It is also the largest privacy
+exposure most organizations will create this decade.
+
+This chapter is about controlling that exposure without making the agent
+useless. It covers the data map, the legal frame, the business associate
+agreement, de-identification and its limits, least-privilege design, the
+security threats specific to agents, patient rights, and incident
+readiness. It is not legal advice; the requirements vary by jurisdiction
+and contract, and counsel should review the specifics.
+
+\section{Why agentic data risk is different}
+
+Four properties distinguish agentic systems from the analytics tools that
+preceded them.
+
+\textbf{Breadth.} A risk model consumed a fixed feature vector. An agent
+retrieves whatever it decides is relevant: the entire note history, scanned
+outside records, portal messages, possibly documents from a health
+information exchange. The retrieval step is a data-access decision made at
+runtime, often by the model itself.
+
+\textbf{Depth of context.} Agents assemble large contexts that mix
+identifiers, clinical details, and free text. That context may be sent to a
+model provider, logged by the vendor, cached, or retained for evaluation.
+Every hop is a place where protected health information can accumulate.
+
+\textbf{Action.} The agent calls tools. A tool call can move data outward
+--- to a payer portal, a scheduling system, an email endpoint --- and a
+misconfigured tool can move it to the wrong place. The security question is
+not only who can read the data but what the agent can do with it.
+
+\textbf{Persistence.} Some agents keep memory across sessions. Memory
+improves continuity and creates a new store of PHI that must be governed,
+isolated, and deleted on schedule.
+
+\section{The data map}
+
+Before controls, a map. For each agent, document:
+
+\begin{itemize}
+  \item \textbf{Sources.} Every system the agent can query, and the
+        categories of data it can retrieve from each.
+  \item \textbf{Flows.} Where the data goes: the model provider, the
+        vendor's platform, subprocessors, logs, evaluation datasets,
+        backups.
+  \item \textbf{Retention.} How long each party keeps each category, and
+        what deletion looks like.
+  \item \textbf{Access.} Who at the organization and at the vendor can see
+        identified data, under what controls.
+  \item \textbf{Purpose.} Why the agent needs each category, and whether a
+        narrower scope would accomplish the task.
+\end{itemize}
+
+The map is the basis for the risk assessment, the business associate
+agreement, and the least-privilege design. It should be updated when the
+agent gains a new tool, a new data source, or a new vendor component.
+Appendix~D includes the vendor questions that populate it.
+
+\section{The legal frame, in brief}
+
+Three bodies of law set the floor for most United States healthcare
+organizations.
+
+\textbf{HIPAA.} The Privacy Rule governs uses and disclosures of protected
+health information and requires minimum necessary use and disclosure for
+most purposes \citep{hipaa}. The Security Rule requires administrative,
+physical, and technical safeguards, including access control and audit
+controls. A vendor that handles PHI on the organization's behalf is a
+business associate and requires a business associate agreement.
+
+\textbf{Sector-specific rules.} Records related to substance use disorder
+treatment are governed by 42 CFR Part 2, which imposes stricter consent
+requirements than HIPAA. State laws add requirements for HIV, mental
+health, reproductive health, and genetic data, and vary widely on breach
+notification and patient access.
+
+\textbf{Contracts and frameworks.} Payer contracts, research agreements,
+and the organization's own policies add obligations. If the organization
+operates in the European Union or serves EU patients, the GDPR and the EU
+AI Act may apply, with their own definitions of personal data, high-risk
+systems, and transparency duties.
+
+The practical consequence is that an agent's data governance cannot be
+designed once for all jurisdictions. The data map should record which
+regimes apply to which patient populations, and the controls should be
+configured accordingly.
+
+\section{The business associate agreement}
+
+The BAA is where privacy promises become enforceable. For agentic systems,
+the standard terms need several additions.
+
+\begin{itemize}
+  \item \textbf{No secondary use.} The vendor may not use PHI to train,
+        fine-tune, or improve models, or for any purpose beyond providing
+        the service, unless the organization explicitly agrees in writing
+        with a described scope.
+  \item \textbf{No human review without controls.} If the vendor uses
+        humans to review prompts or outputs for quality, the agreement
+        should specify who, where, under what confidentiality, and with
+        what logging.
+  \item \textbf{Subprocessor flow-down.} Every subcontractor that touches
+        PHI is listed, bound by equivalent terms, and subject to change
+        notification.
+  \item \textbf{Retention and deletion.} Retention periods per data
+        category, deletion on termination, and certification of deletion.
+        Watch for default retention of prompts and outputs that exceeds
+        the organization's policy.
+  \item \textbf{Breach notification.} HIPAA requires notification without
+        unreasonable delay and no later than 60 days; many state laws are
+        stricter. The agreement should align with the strictest applicable
+        requirement and include cooperation in investigation.
+  \item \textbf{Audit and access.} The organization's right to audit,
+        access logs, and receive machine-readable exports, including after
+        termination.
+  \item \textbf{Location and residency.} Where data are processed and
+        stored, and whether the organization can restrict processing to
+        specified jurisdictions.
+\end{itemize}
+
+A useful test of a BAA is whether it answers the questions the data map
+raises. If the map says data flow to three subprocessors and the agreement
+names none, the map and the contract disagree, and the contract will win in
+practice.
+
+\section{De-identification and its limits}
+
+De-identification is essential for secondary uses --- evaluation datasets,
+model testing, analytics --- and insufficient as a general strategy for
+clinical agents.
+
+The HIPAA Privacy Rule provides two paths: removal of eighteen specified
+identifiers (the ``safe harbor''), or a determination by a qualified expert
+that re-identification risk is very small \citep{hipaa}. Both have limits
+that matter here:
+
+\begin{itemize}
+  \item \textbf{Free text resists de-identification.} Dates, rare
+        diagnoses, family details, and narrative context can re-identify a
+        patient even after identifiers are removed. An agent's evaluation
+        corpus is full of such text.
+  \item \textbf{Small populations and rare events.} A note about a rare
+        condition at a small clinic may be unique even with names removed.
+  \item \textbf{Linkage risk.} De-identified data can be re-identified by
+        joining it to other datasets. The more data an organization holds,
+        the higher the risk.
+\end{itemize}
+
+For clinical operations, the agent usually needs identified data. The
+control is not de-identification but purpose limitation, least privilege,
+and contractual restriction \citep{price2019}. De-identification belongs in
+the evaluation and analytics pipeline, where it reduces exposure without
+breaking the task.
+
+\section{Least privilege in practice}
+
+Least privilege for agents means giving the system the narrowest access
+that accomplishes the task, for the shortest time, with the fewest
+standing permissions.
+
+\begin{itemize}
+  \item \textbf{Task-scoped retrieval.} A prior authorization agent for
+        imaging needs the notes relevant to the indication, not the entire
+        lifetime record. A documentation agent needs the encounter, not
+        the billing history. Scopes should be defined in the retrieval
+        policy, not left to the model's judgment.
+  \item \textbf{Purpose-based access.} Access is granted per task and per
+        session, not as a standing credential. The agent assumes a scoped
+        role that expires.
+  \item \textbf{Tool allowlists.} The agent can call only the tools it
+        needs, with parameters validated against the task. A documentation
+        agent has no reason to call a scheduling API.
+  \item \textbf{No persistent memory by default.} If memory is used, it is
+        isolated per patient, minimized, and deleted on a schedule.
+  \item \textbf{Separation of sensitive categories.} Records protected by
+        extra consent (substance use, HIV, mental health, genetic data)
+        should be retrievable only when the task requires them and the
+        applicable consent permits, with the access itself logged.
+\end{itemize}
+
+The tension is real: narrower retrieval can produce worse clinical output,
+and excluding sensitive data can cause harm when it is relevant. The
+resolution is clinical governance, not a default. A clinician committee
+should decide, per task, which categories are in scope and which require
+explicit consent, and the retrieval policy should encode those decisions
+and be auditable.\section{Security threats specific to agents}
+
+Agentic systems introduce attack surfaces that traditional application
+security reviews do not cover.
+
+\begin{itemize}
+  \item \textbf{Prompt injection.} Text that the agent reads can contain
+        instructions: a patient message, a scanned outside record, a web
+        page the agent retrieves. If the agent treats retrieved content as
+        instructions, an attacker can redirect its behavior --- for
+        example, toward disclosing records or sending data to an external
+        endpoint.
+  \item \textbf{Exfiltration through tools.} An agent with email, fax, or
+        portal-send capability can move data outward. Tool parameter
+        validation and recipient allowlists are the control; unfiltered
+        send capability is not.
+  \item \textbf{Wrong-patient context.} Shared workstations, persistent
+        sessions, or cached context can cause one patient's data to appear
+        in another patient's artifact. The failure is silent because the
+        output looks normal.
+  \item \textbf{Excessive agency.} An agent with write, delete, or
+        administrative permissions can cause damage beyond disclosure.
+        Read-only access, or tightly scoped write access, is the default.
+  \item \textbf{Model and vendor retention.} Prompts and outputs may be
+        retained by the model provider or the vendor for abuse monitoring,
+        quality review, or training. The data map must include these hops,
+        and the contract must constrain them.
+  \item \textbf{Supply chain.} Plugins, subprocessors, and open-source
+        components expand the trust boundary. Each is a potential path for
+        data or control to leak.
+  \item \textbf{Log exposure.} Audit logs contain PHI by design. They need
+        the same access control and monitoring as the record itself.
+\end{itemize}
+
+Defenses are architectural rather than lexical. Input filtering helps but
+cannot be relied on; a model that reads adversarial text will sometimes be
+persuaded. The durable controls are least privilege, tool allowlists,
+egress restrictions, human approval for high-impact actions, session
+isolation, and monitoring for anomalous tool calls.
+
+\section{Patient rights and transparency}
+
+Patients have rights that survive the introduction of an agent:
+
+\begin{itemize}
+  \item \textbf{To know.} Organizations should disclose when AI is involved
+        in their care, in plain language, and explain how to reach a human.
+        The notice belongs in the portal, in the room, and in the replies
+        the agent sends.
+  \item \textbf{To access and amend.} AI-generated content that becomes
+        part of the record is generally accessible to patients on the same
+        terms as other record content, and subject to the same amendment
+        process. Whether a particular output belongs in the designated
+        record set is a legal question for counsel, but the default should
+        lean toward transparency.
+  \item \textbf{To consent where required.} Recording laws and
+        sector-specific rules may require consent for ambient capture or
+        for the use of particularly sensitive data. Consent should be
+        documented and revocable where the law allows.
+  \item \textbf{To a human.} A request for human review should reach a
+        person, not a queue that no one monitors.
+\end{itemize}
+
+Transparency is not only an obligation. It is a quality signal: patients who
+understand that an agent is involved are more likely to flag errors, and
+their complaints are among the most valuable monitoring data an
+organization has.
+
+\section{Incident readiness}
+
+Agent incidents are not generic data breaches. They have their own
+scenarios, and they need their own playbook:
+
+\begin{itemize}
+  \item \textbf{Wrong-patient disclosure.} One patient's information
+        appears in another patient's note, letter, or message.
+  \item \textbf{Prompt-injection exfiltration.} The agent is manipulated
+        into sending data to an unintended recipient or endpoint.
+  \item \textbf{Vendor-side incident.} The model provider or platform
+        suffers a breach that includes the organization's prompts or
+        outputs.
+  \item \textbf{Log exposure.} The audit trail, rich in PHI, is accessed
+        without authorization.
+  \item \textbf{Model-update disclosure.} A silent vendor update changes
+        behavior in a way that discloses or mixes data.
+\end{itemize}
+
+The playbook should specify who can disable the agent, how to freeze the
+relevant logs, how to determine the patient population affected, who
+notifies patients and regulators, and how the incident feeds back into the
+governance committee. The organization should test it with a tabletop
+exercise before it is needed. The first test usually reveals that the
+disable switch is owned by a team that has never used it.
+
+\section{Case: the note that belonged to someone else}
+
+\begin{casebox}[Northgate Gastroenterology, a shared room]
+Northgate Gastroenterology runs six procedure rooms and uses an ambient
+documentation agent. Clinicians move between rooms and sometimes share a
+workstation when a room is turned over quickly.
+
+On a busy Thursday, a nurse practitioner finished a colonoscopy note for
+one patient and moved to the next room. The agent's session, still bound to
+the previous encounter, captured the next patient's conversation but
+generated a note that included the previous patient's procedure findings.
+The clinician was working quickly and signed the note without noticing the
+imported line. The second patient later accessed the note through the
+portal and called the office, alarmed that someone else's results appeared
+in her record.
+
+The investigation found that the agent had no independent check that the
+patient in the room matched the patient bound to the session. It relied on
+the workstation session, which had not been reset. The organization could
+not initially determine how many notes were affected, because the agent
+logs recorded the workstation identifier but not the patient context used
+at generation.
+
+The remediation was unglamorous: per-clinician sessions, a mandatory
+patient-context check at note generation, automatic session purge on room
+change, and a log field recording the patient context with every draft. A
+retrospective review of 30 days of notes found two additional cases of
+context bleed.
+\end{casebox}
+
+Northgate's failure was a data-governance failure before it was a model
+failure. The agent did exactly what the session told it to do. No one had
+specified what the session was supposed to know.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Agents need broad access to be useful; the control is purpose
+        limitation and least privilege, not blindness.
+  \item Map data flows --- sources, model provider, vendor, subprocessors,
+        logs, retention --- before selecting controls.
+  \item The BAA must address secondary use, human review, subprocessors,
+        retention, deletion, breach cooperation, and post-termination
+        access.
+  \item De-identification helps evaluation and analytics but does not
+        solve clinical operations; free text re-identifies.
+  \item Prompt injection and tool-based exfiltration are architectural
+        problems. Use allowlists, scoped permissions, and human approval.
+  \item Test the incident playbook, including the disable switch and the
+        ability to determine which patients were affected.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item Does your agent's session bind to a patient, a user, or a
+        workstation? What happens when the clinician moves rooms?
+  \item Which data categories can your agent retrieve without an extra
+        consent check, and who decided that?
+  \item If a wrong-patient disclosure happened today, how would you
+        determine the affected patients by tomorrow?
+\end{enumerate}

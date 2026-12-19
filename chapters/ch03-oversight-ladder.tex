@@ -1,0 +1,405 @@
+% =========================================================================
+% Chapter 3
+% =========================================================================
+\chapter{The Oversight Ladder}
+\label{ch:oversight}
+
+\begin{chapterquote}
+Oversight is not a virtue. It is a design decision, and like any design
+decision it can be done well or performed.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+Every governance discussion eventually arrives at the same sentence: ``We
+will keep a human in the loop.'' The sentence feels like an answer. It is
+not. It leaves open which human, checking what, at what moment, with what
+information, with what authority to disagree, and at what volume. A
+clinician who signs forty notes in four minutes is in the loop in a
+technical sense and in no meaningful sense at all.
+
+The task of this chapter is to turn oversight from a slogan into a
+specification. It offers a ladder of oversight modes, a triage method for
+choosing among them, the arithmetic of review capacity, and the design
+features that make review real.
+
+\section{The case: signatures without reading}
+
+\begin{casebox}[Lakeside Medical Group, month two]
+Lakeside Medical Group is a multispecialty practice with 180 clinicians who
+use an ambient documentation agent. The agent records the visit, drafts the
+note, and presents it for attestation. The vendor's interface shows a
+two-line summary and an \textsc{Sign} button; the full draft is one click
+away.
+
+In the first month, 4,100 notes were generated. The median time between the
+note appearing and the signature was 4.2 seconds. Ninety-two percent of
+notes were signed with no edits.
+
+In the second month, a patient with a documented anaphylactic allergy to
+penicillin arrived at the infusion center. The note from her prior visit
+said ``no known drug allergies.'' The infusion pharmacist caught the
+discrepancy before the first dose. The root cause was mundane: the agent
+read the allergy list through an interface that had been pointed at the
+wrong source system since a February upgrade. The attestation screen had
+displayed ``NKDA'' in bold, and the clinician had signed.
+
+The quality committee's first proposal was a second clinician review of
+every note. The chief medical information officer calculated the cost:
+roughly 4,000 notes a day at two minutes each is more than 130 hours of
+physician time daily. The committee was about to approve a control that no
+one would actually perform well.
+
+The better fix combined four changes: the allergy source was corrected and
+monitored; high-risk fields (allergies, medications, problem list) were
+displayed with their provenance and required explicit confirmation; a
+seeded-error audit was introduced to measure whether reviewers caught
+planted mistakes; and a weekly random sample of 150 notes was reviewed
+against a rubric. The signature remained, but it stopped being a formality.
+\end{casebox}
+
+Lakeside's problem was not a shortage of oversight. It was a shortage of
+\emph{designed} oversight. The signature existed; the conditions that make a
+signature meaningful did not.
+
+\section{Four questions}
+
+Before choosing a mode of oversight, answer four questions for the specific
+task.
+
+\begin{enumerate}
+  \item \textbf{What must a human decide?} Is the human approving the
+        action, choosing among options, handling exceptions, or monitoring
+        for drift? These are different jobs and require different
+        information.
+  \item \textbf{Who is qualified to decide?} Oversight by someone without
+        the training to disagree is theater. The reviewer needs domain
+        knowledge, access to the evidence, and standing to say no.
+  \item \textbf{When does the human see the work?} Before the action, after
+        the action, or on a sample after the fact. Each timing implies a
+        different failure tolerance.
+  \item \textbf{What can the human see?} The reviewer needs the agent's
+        output, its evidence, and its uncertainty. A summary that hides the
+        source of a claim converts review into ratification.
+\end{enumerate}
+
+Most failed oversight programs get the fourth question wrong. They show the
+reviewer a polished artifact and a button. The polish is the problem: it
+removes the cues that would prompt skepticism.
+
+\section{The ladder of oversight modes}
+
+Table~\ref{tab:oversight-modes} describes five modes, from manual work to
+bounded autonomy. The modes are ordered by how much action the agent takes
+before a human becomes involved.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Oversight modes.}
+\label{tab:oversight-modes}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.50in}>{\raggedright\arraybackslash}p{1.05in}>{\raggedright\arraybackslash}p{1.15in}>{\raggedright\arraybackslash}p{1.20in}@{}}
+\toprule
+\textbf{Mode} & \textbf{Who decides} & \textbf{Typical use} & \textbf{Characteristic risk} \\
+\midrule
+M0 & Human, unaided & Baseline; rare or novel cases & Human error, inconsistency \\
+M1 & Human decides; agent drafts & Notes, summaries, care plans & Over-trust of polished draft; omission \\
+M2 & Human approves each action & Prior authorization packets, orders & Rubber-stamp approval; automation bias \\
+M3 & Agent acts; human samples & Low-risk submissions, scheduling & Undetected drift; sampling gaps \\
+M4 & Agent acts; no routine review & Bounded, reversible, low-stakes tasks & Silent failure; scope creep \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two things about the ladder deserve emphasis.
+
+First, \textbf{the modes are not a maturity scale}. Moving right is not
+progress; it is a trade of human attention for speed. The task determines
+the mode, not the organization's ambition.
+
+Second, \textbf{modes can coexist within one workflow}. A prior
+authorization agent might operate at M3 for routine imaging, M2 for
+specialty drugs, and M1 for appeals. The oversight rule should be written
+per task and per risk tier, not per product.
+
+\section{Choosing the mode: a triage method}
+
+The level of oversight should follow the risk of the task. We use four
+dimensions.
+
+\begin{itemize}
+  \item \textbf{Severity.} If the worst plausible error reaches the patient,
+        how bad is it? No harm; temporary harm; serious or permanent harm;
+        death or catastrophic harm.
+  \item \textbf{Reversibility.} Can the error be undone before it matters?
+        Easily reversed; reversible with effort; irreversible.
+  \item \textbf{Detectability.} Would a human notice the error downstream
+        before harm? Easily detected; detectable with diligence; silent.
+  \item \textbf{Scale.} Does the agent act once per case, or across
+        thousands of cases? Volume amplifies small error rates.
+\end{itemize}
+
+These dimensions combine into four oversight tiers. Table~\ref{tab:tiers}
+gives the minimum mode for each tier. The tiers are a floor, not a ceiling;
+an organization may always choose more oversight.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Oversight tiers and minimum modes.}
+\label{tab:tiers}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.45in}>{\raggedright\arraybackslash}p{1.45in}>{\raggedright\arraybackslash}p{1.15in}>{\raggedright\arraybackslash}p{0.85in}@{}}
+\toprule
+\textbf{Tier} & \textbf{Profile} & \textbf{Minimum mode} & \textbf{Audit sample} \\
+\midrule
+1 & Low severity, reversible, detectable & M3 (M4 only if bounded) & 5\% monthly \\
+2 & Temporary harm possible; reversible & M2 or M3 with review of flagged subset & 10--20\% monthly \\
+3 & Serious harm possible; hard to reverse & M2 approval, M1 for highest-risk items & 100\% of high-risk subset \\
+4 & Irreversible or catastrophic harm; vulnerable population & M1; no autonomous action & 100\% review \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A few worked judgments:
+
+\begin{itemize}
+  \item \textbf{Automatic scheduling of routine follow-ups} (low severity,
+        reversible, detectable): Tier~1, M3 with a 5 percent monthly audit.
+        A wrong appointment is annoying, visible, and fixable.
+  \item \textbf{Submitting a routine imaging prior authorization} (moderate
+        severity, reversible with delay, partially detectable): Tier~2, M3
+        for low-risk categories with a 10 percent audit, M2 for high-cost
+        or high-acuity requests.
+  \item \textbf{Drafting a discharge summary} (serious harm possible,
+        hard to reverse once downstream clinicians rely on it): Tier~3,
+        M1 with mandatory clinician authorship of the assessment and plan.
+  \item \textbf{Deciding whether a portal message describes an emergency}
+        (catastrophic harm possible, irreversible, silent if missed):
+        Tier~4. No autonomous clearance; M1 with explicit escalation rules
+        and continuous monitoring.
+\end{itemize}
+
+The fourth example is the one organizations most often get wrong. A triage
+agent that handles 95 percent of messages correctly can still kill someone
+with the 5 percent it mishandles, and the mishandled message looks exactly
+like the handled ones until the patient deteriorates.
+
+\section{Review capacity is a design constraint}
+
+Oversight must fit within the hours humans actually have. This is where
+many programs fail: the oversight rule is written without arithmetic, and
+the reviewers respond by skimming.
+
+Consider the Lakeside arithmetic. Reviewing 4,000 notes a day at two
+minutes each requires 133 reviewer-hours daily. If the review is to be real,
+the program must either reduce the volume requiring review, reduce the time
+per review (without making it meaningless), or change the mode.
+
+Sampling math helps. To have a 95 percent chance of observing at least one
+error when the true error rate is $p$, the sample size must be
+\[
+n \ge \frac{\ln(0.05)}{\ln(1-p)}.
+\]
+Table~\ref{tab:sample-sizes} gives the values for common error rates. The
+same formula tells you what a sample cannot find: a monthly sample of 30
+cases has a good chance of catching a 10 percent error rate and almost no
+chance of catching a 1 percent one.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Monthly sample size needed for a 95 percent chance of observing at
+least one error.}
+\label{tab:sample-sizes}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{True error rate} & \textbf{Required sample} \\
+\midrule
+10\% & 29 \\
+5\% & 59 \\
+2\% & 149 \\
+1\% & 299 \\
+0.5\% & 598 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complement of sampling is the rule of three from Chapter~2: zero errors
+in a sample of $n$ is consistent with a rate near $3/n$. A program that
+samples 30 cases a month and finds nothing can claim very little. It should
+say so in its reports rather than implying safety.
+
+Capacity planning also has to account for \emph{which} cases are reviewed.
+Reviewing a random sample tells you the average error rate. Reviewing the
+highest-risk subset tells you whether the worst failures are happening. A
+sound program does both: a random sample for the base rate, a targeted
+sample for the tail.\section{Making review meaningful}
+
+A signature is a weak control. The human-factors literature has documented
+for decades that people supervising automated systems tend to accept
+suggestions uncritically when the system is usually right, and to miss the
+cases where it fails \citep{parasuraman1997}. The phenomenon is called
+\emph{automation bias}; the related failure, in which people stop looking
+for problems because the automation is presumed to handle them, is
+\emph{complacency}. In healthcare the evidence is consistent: clinicians
+detect fewer errors when automated advice is present, especially under time
+pressure and high workload \citep{skitka1999,goddard2012}.
+
+Automation bias is not a character flaw. It is a rational response to an
+environment in which most suggestions are correct and attention is scarce.
+The design implication is that oversight cannot rely on the reviewer's
+vigilance. It has to make disagreement possible, visible, and cheap.
+
+Six design features do most of the work.
+
+\begin{enumerate}
+  \item \textbf{Show provenance, not just output.} Every clinical claim in
+        an artifact should be traceable to a source in the record, with the
+        source displayed. A reviewer who can see that the allergy list came
+        from an interface last synced three weeks ago is a reviewer who can
+        catch the error.
+  \item \textbf{Prioritize the dangerous fields.} Not every part of a note
+        or packet deserves equal attention. Allergies, medications,
+        diagnoses that drive coverage, and safety-critical instructions
+        should be visually distinct and require explicit confirmation.
+  \item \textbf{Seed known errors.} A small number of deliberately planted
+        errors, indistinguishable from real output, measures whether
+        reviewers are actually reading. The detection rate on seeded cases
+        is the best available metric of review quality.
+  \item \textbf{Measure time and disagreement.} Median review time, override
+        rate, and edit rate together describe the review process. A median
+        of four seconds, an override rate near zero, and an edit rate near
+        zero do not mean the agent is perfect; they mean the review is
+        ceremonial.
+  \item \textbf{Rotate and calibrate reviewers.} Periodic re-training on
+        failure modes, calibration sessions using adjudicated cases, and
+        rotation across tasks keep reviewers from drifting into
+        ratification.
+  \item \textbf{Preserve independent judgment where it matters most.} For
+        Tier~4 tasks, consider a first read by the human before the agent's
+        suggestion is revealed, or a structured checklist completed before
+        the suggestion is displayed. This is expensive, and it is
+        appropriate precisely where being wrong is catastrophic.
+\end{enumerate}
+
+\begin{redflag}[Governance red flag]
+An oversight program reports a 99 percent acceptance rate as evidence of
+quality. It may be evidence of quality. It may also be evidence that nobody
+is reading. Distinguish the two by measuring detection on seeded errors,
+review time, and disagreement --- not acceptance.
+\end{redflag}
+
+\section{Escalation: the part everyone forgets}
+
+Most oversight specifications describe approval. Few describe what happens
+when the reviewer does not know. An agent that cannot abstain, and a
+reviewer who has no path to escalate, together produce the worst outcome:
+a confident action taken by nobody in particular.
+
+A usable escalation design specifies:
+
+\begin{itemize}
+  \item \textbf{When the agent must abstain.} Explicit conditions --- low
+        confidence, conflicting evidence, missing fields, out-of-scope
+        requests --- under which the agent stops and routes to a human
+        rather than guessing.
+  \item \textbf{Who receives the escalation.} A named role, not a queue.
+        The role must have the authority and competence to decide.
+  \item \textbf{How quickly.} A service-level expectation appropriate to the
+        task: minutes for a deteriorating patient, hours for a routine
+        authorization.
+  \item \textbf{What the escalation carries.} The agent's output, its
+        evidence, its uncertainty, and the reason it stopped. A bare
+        ``needs review'' flag wastes the reviewer's first ten minutes.
+  \item \textbf{Who can stop the line.} Every deployment needs at least one
+        named person with the authority to suspend the agent immediately,
+        and a way to exercise that authority without waiting for a
+        committee.
+\end{itemize}
+
+The escalation path should be tested before go-live, the way organizations
+test downtime procedures. Send a synthetic escalation through the real
+channel and see whether it reaches a qualified human in the expected time.
+Most programs discover, on first test, that the queue goes to an unmonitored
+mailbox.
+
+\section{The oversight charter}
+
+The output of this chapter's method is a short document --- one to three
+pages per deployment --- called the oversight charter. It is the artifact a
+regulator, an auditor, or a new executive should be able to read to
+understand who is watching what.
+
+\begin{frameworkbox}[Framework: contents of an oversight charter]
+\begin{enumerate}
+  \item \textbf{Scope.} The tasks covered, the modes assigned to each, and
+        the risk tier behind each assignment.
+  \item \textbf{Reviewer roles.} Who reviews, with what credentials and
+        training, and what decision rights they hold.
+  \item \textbf{Review protocol.} What the reviewer sees, in what order,
+        with what required actions (e.g., explicit confirmation of
+        high-risk fields).
+  \item \textbf{Sampling plan.} Random and targeted samples, sizes, cadence,
+        and the statistical rationale.
+  \item \textbf{Escalation.} Conditions, recipients, time limits, and stop
+        authority.
+  \item \textbf{Quality metrics.} Review time, override and edit rates,
+        seeded-error detection, escalation timeliness.
+  \item \textbf{Review of the review.} Who examines the oversight data, how
+        often, and what triggers a change in mode.
+\end{enumerate}
+\end{frameworkbox}
+
+The charter is a living document. It should be versioned like software, with
+a named owner and a change log. When the vendor updates the model, when the
+workflow changes, or when the audit data show that review is failing, the
+charter is what gets revised --- and the revision is the record that the
+organization was paying attention.
+
+\section{Back to Lakeside}
+
+The fixes at Lakeside changed the oversight, not just the technology. The
+allergy interface was corrected, but more importantly the attestation
+screen began showing where each allergy entry came from and when it was last
+synced. High-risk fields required a click that could not be bypassed. The
+seeded-error audit gave the quality committee its first real measure of
+whether clinicians were reading: detection started at 41 percent and rose
+to 78 percent after two calibration sessions. The weekly sample of 150
+notes was sized to catch a 2 percent error rate with 95 percent confidence,
+and the reports stated that limit explicitly rather than implying the notes
+were clean.
+
+The 4.2-second signature was not solved by exhortation. It was solved by
+changing what appeared on the screen in those four seconds.
+
+\begin{keypoints}
+\begin{itemize}
+  \item ``Human in the loop'' is not a specification. Name the human, the
+        decision, the moment, the information, and the authority.
+  \item Choose oversight mode per task and risk tier; higher autonomy is a
+        trade, not a maturity milestone.
+  \item Risk depends on severity, reversibility, detectability, and scale.
+        Catastrophic-and-silent tasks belong at M1 regardless of vendor
+        confidence.
+  \item Review capacity is arithmetic. Size samples to the error rate you
+        need to detect, and state what the sample cannot find.
+  \item Automation bias is the default. Design provenance, high-risk field
+        confirmation, and seeded-error audits so that reading is possible.
+  \item Escalation and abstention are part of oversight, not exceptions to
+        it. Test them before go-live.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item For your most consequential agent, what is the median time between
+        output appearing and human approval? What would you need to know to
+        interpret it?
+  \item Which of your review queues would fail a seeded-error audit today?
+        What would it take to run one this quarter?
+  \item Who in your organization can stop an agent immediately, without a
+        committee vote, and do they know it?
+\end{enumerate}

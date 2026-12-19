@@ -1,0 +1,323 @@
+% =========================================================================
+% Chapter 7
+% =========================================================================
+\chapter{Making the Agent Explain Itself}
+\label{ch:audit}
+
+\begin{chapterquote}
+If you cannot replay the decision, you did not govern it. You ratified
+it.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+When a predictive model was wrong, the post-mortem was usually short: the
+score was miscalibrated, the input was missing, or the patient was outside
+the training distribution. When an agent is wrong, the post-mortem is a
+reconstruction. What did it read? Which policy did it consult? Which tool
+did it call? What did it draft, and what did the human change? Without
+answers, an organization cannot learn, cannot defend itself, and cannot
+prove that anyone was paying attention.
+
+Audit trails are the memory of governance. This chapter specifies what to
+record for agentic systems, how to keep the record trustworthy, and how to
+review it.
+
+\section{Why agent logs are different}
+
+Traditional application logs record events: a user logged in, a record was
+viewed, a claim was submitted. Agent logs must record a \emph{trajectory}:
+a sequence of reasoning-adjacent steps in which each step depends on the
+last. The distinction matters because failures are usually distributed
+across the sequence. A correct extraction from a stale policy produces a
+coherent letter and a wrong submission. The letter alone does not explain
+what happened; the retrieval step does.
+
+Several obligations converge on the same requirement:
+
+\begin{itemize}
+  \item \textbf{Security and privacy law.} The HIPAA Security Rule requires
+        audit controls that record and examine activity in systems that
+        contain electronic protected health information
+        \citep{hipaa}. Agent logs sit inside that obligation.
+  \item \textbf{Clinical accountability.} When a patient is harmed, the
+        organization must be able to show what was done, by whom, and with
+        what information.
+  \item \textbf{Regulatory oversight.} Regulators increasingly expect
+        post-market surveillance and documentation of AI-enabled systems;
+        the NIST AI Risk Management Framework treats documentation and
+        monitoring as core functions of an AI risk program
+        \citep{nist2023}.
+  \item \textbf{Internal learning.} An incident review that cannot
+        reconstruct the run will misdiagnose the cause and fix the wrong
+        thing.
+\end{itemize}
+
+\section{The anatomy of an agent run}
+
+Consider a prior authorization submission. A complete record looks like a
+timeline:
+
+\begin{enumerate}
+  \item \textbf{Trigger.} The order was placed at 09:12 by Dr.~Nguyen;
+        the request entered the agent's queue.
+  \item \textbf{Context.} The agent retrieved the patient's chart summary,
+        the order details, and the plan identifier.
+  \item \textbf{Policy retrieval.} It retrieved policy IMG-214, version 7,
+        effective 2025-10-01, from the payer library.
+  \item \textbf{Evidence assembly.} It pulled six notes and one scanned
+        consult letter; the OCR of the letter failed with a low-confidence
+        warning.
+  \item \textbf{Drafting.} Model version 2.3.1, prompt template 14, drafted
+        the letter with four criterion citations.
+  \item \textbf{Human action.} At 09:41, reviewer J.~Alvarez opened the
+        packet, changed one citation, and approved submission.
+  \item \textbf{Tool call.} The agent submitted through the payer portal;
+        receipt 88213 returned at 09:43.
+  \item \textbf{Response.} The payer denied at 14:07, citing missing
+        specialist evaluation.
+  \item \textbf{Follow-up.} The denial was routed to the appeals queue at
+        14:09; a human opened it the next morning.
+\end{enumerate}
+
+Each line is a fact that someone might need later. The OCR warning at step
+four is the clue that explains the denial at step eight. The reviewer's
+change at step six is the clue that explains why an incomplete packet was
+submitted anyway. Without the timeline, the organization sees only the
+denial.
+
+\section{The minimum dataset}
+
+Table~\ref{tab:audit-fields} lists the fields that should be captured for
+every agent run, with the question each answers.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Minimum audit fields for an agent run.}
+\label{tab:audit-fields}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.05in}>{\raggedright\arraybackslash}p{1.55in}>{\raggedright\arraybackslash}p{1.25in}@{}}
+\toprule
+\textbf{Field} & \textbf{Example} & \textbf{Question answered} \\
+\midrule
+Run ID, session ID & \texttt{run-4f2a\ldots} & Which execution produced this? \\
+Actor & Dr.~Nguyen (order); agent (draft) & Who initiated, who acted? \\
+Patient reference & Internal record ID, not name & Whose data were used? \\
+Timestamps & ISO-8601, synchronized & When did each step occur? \\
+Model and version & \texttt{payer-agent-2.3.1} & What system acted? \\
+Prompt template & ID and hash & What instructions applied? \\
+Inputs & Document IDs, hashes & What did it read? \\
+Retrieved sources & Policy ID, version, date & Was the policy current? \\
+Tool calls & Name, parameters, response code & What did it do externally? \\
+Output & Artifact hash, storage pointer & What was produced? \\
+Confidence & Score and calibration version & How sure was it? \\
+Human action & Accept, edit, reject; diff & Who reviewed, what changed? \\
+Final state & Submitted, escalated, closed & What happened? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two design principles keep this dataset manageable.
+
+\textbf{Store references, not copies.} The audit log should point to the
+documents and artifacts, not duplicate them. A hash proves integrity; a
+pointer preserves access control. Copying full charts into log storage
+multiplies the privacy exposure without improving the reconstruction.
+
+\textbf{Record the human in the same timeline.} Agent logs and human
+actions are often stored in different systems with different clocks. The
+result is an unreconstructable record. The human decision --- who, when,
+what they saw, what they changed --- belongs in the same run history as
+the model's steps.
+
+\section{Integrity, access, and retention}
+
+A log that can be edited is not an audit trail. Four properties make it
+trustworthy:
+
+\begin{itemize}
+  \item \textbf{Append-only storage.} Entries cannot be modified or deleted
+        by ordinary administrators. Write-once storage, or a hash chain in
+        which each entry commits to the previous one, provides evidence of
+        tampering.
+  \item \textbf{Clock discipline.} All systems timestamp against a
+        synchronized source. A timeline assembled from unsynchronized
+        clocks cannot establish ordering, and ordering is often the whole
+        question.
+  \item \textbf{Access control and logging of access.} Reading the audit
+        trail is itself audited. Role-based access limits who can query
+        patient-level logs; aggregate dashboards are available more
+        broadly.
+  \item \textbf{Defined retention.} HIPAA requires retention of
+        documentation for six years, and state law, payer contracts, and
+        litigation holds can extend that. Retention schedules should be
+        written per data type, with deletion automated and legal holds
+        respected.
+\end{itemize}
+
+The tension between immutability and deletion deserves explicit handling.
+Privacy principles favor minimizing retained data; audit principles favor
+retaining enough to reconstruct. The workable compromise is to keep
+structured audit metadata longer and full content references under
+tighter access, with deletion of content that is no longer needed for
+review or legal obligation --- documented in the retention schedule rather
+than left to chance.
+
+\section{Reviewing the trail}
+
+An audit trail that is written but never read is a cost, not a control.
+Review should be tiered:
+
+\begin{itemize}
+  \item \textbf{Continuous:} automated checks for missing fields, clock
+        skew, failed tool calls, and runs without a human action where one
+        was required.
+  \item \textbf{Weekly:} a stratified sample of runs reviewed by the
+        operational owner --- for example, 20 prior authorization packets
+        spanning payers and risk tiers.
+  \item \textbf{Monthly:} the quality committee reviews aggregate
+        statistics: review times, override rates, policy-version mismatches,
+        escalations, and incidents, with the raw runs available for any
+        case that looks anomalous.
+  \item \textbf{Event-driven:} any incident, complaint, or regulator
+        inquiry triggers a full reconstruction of the relevant runs.
+\end{itemize}
+
+The test of the system is the reconstruction drill described in
+Chapter~4. Pick a run from six months ago. Can an uninvolved reviewer
+reconstruct what the agent saw, what it did, and who approved it --- in
+under an hour, without asking the vendor? If not, the trail is
+incomplete regardless of how many fields it contains.
+
+\section{Case: the denial that could not be explained}
+
+\begin{casebox}[Lakeview Health, thirty days of memory]
+Lakeview Health received a letter from an attorney representing a patient
+whose prior authorization had been denied. The letter asked a simple
+question: what information did the automated system use when it prepared
+the request?
+
+The organization's vendor retained detailed logs for thirty days by
+default. The denial had occurred four months earlier. The logs were gone.
+What remained were the submitted packet, the payer's denial, and a
+spreadsheet of status codes. The organization could show that a packet had
+been submitted. It could not show which policy version the agent had
+consulted, whether a human had reviewed it, or what the reviewer had seen.
+
+The case settled. The clinical merits were never adjudicated. The
+organization's inability to reconstruct the decision became the story.
+\end{casebox}
+
+The Lakeview case is a reminder that audit trails are not an engineering
+nicety. They are the difference between defending a decision and being
+unable to describe it. The fix is contractual as much as technical: log
+retention, access, and export rights belong in the vendor agreement, and
+the organization should test them before an incident, not after.\section{What not to rely on}
+
+Agent vendors increasingly offer ``explanations'': a generated rationale
+describing why the system did what it did. These narratives can be useful
+for communication and debugging, but they are themselves model outputs.
+They may be plausible, fluent, and unrelated to the actual mechanism that
+produced the decision. An explanation generated after the fact is
+testimony, not evidence.
+
+The audit trail should therefore be built from \emph{observable actions}:
+what was retrieved, what was called, what was produced, what a human did.
+Those facts do not depend on the model's account of itself. When a
+rationale is stored, it should be labeled as generated and kept separate
+from the action record.
+
+\section{Common failure modes}
+
+Audit systems fail in predictable ways. The list below doubles as a
+checklist for reviewing an existing deployment.
+
+\begin{itemize}
+  \item \textbf{Output-only logging.} The system stores the final note or
+        packet but not the retrieval, the policy version, or the tool
+        calls. Failures cannot be explained.
+  \item \textbf{No version stamping.} The log records that ``the model''
+        acted, but not which model, prompt, or configuration. After an
+        update, the record describes a system that no longer exists.
+  \item \textbf{Vendor-controlled, vendor-only logs.} The organization can
+        request an export but cannot query, retain, or verify it. Incident
+        response waits on a support ticket.
+  \item \textbf{PHI sprawl.} Full prompts and charts are copied into log
+        storage, creating a second, less-protected record of the same
+        patients.
+  \item \textbf{Clock skew.} Timestamps from different systems disagree by
+        minutes or hours, making ordering ambiguous.
+  \item \textbf{Human actions missing.} The review decision lives in the
+        EHR or a queue tool, disconnected from the agent run it approved.
+  \item \textbf{Short default retention.} Logs expire before the incident,
+        audit, or litigation that needs them.
+  \item \textbf{No reviewer.} The trail accumulates and is never examined
+        except after a crisis.
+\end{itemize}
+
+\section{Contract terms that make the trail possible}
+
+Audit capability is partly a procurement problem. The vendor agreement
+should secure, at minimum:
+
+\begin{itemize}
+  \item \textbf{Retention control.} The organization can configure
+        retention to meet its legal and policy requirements, independent of
+        the vendor's default.
+  \item \textbf{Machine-readable export.} Logs can be exported in a
+        structured format on demand and on a schedule, at no additional
+        fee, without redaction of fields the organization needs.
+  \item \textbf{Access after termination.} For a defined period after the
+        contract ends, the organization can retrieve logs and artifacts.
+  \item \textbf{Subprocessor transparency.} The vendor discloses
+        subprocessors that touch PHI or logs and flows the same obligations
+        down to them.
+  \item \textbf{Integrity commitments.} The vendor describes how log
+        integrity is maintained and notifies the organization of any
+        compromise.
+  \item \textbf{Support for legal holds.} The vendor can preserve records
+        on request and certify preservation.
+\end{itemize}
+
+These terms are testable. Ask the vendor to demonstrate an export during
+procurement, then again during onboarding, then pick a random run six
+months later and reconstruct it. A vendor that cannot pass the drill at
+procurement will not pass it during an incident.
+
+\section{The audit schema}
+
+Appendix~C provides a working schema with field definitions, types, and
+retention classes. It is deliberately generic: the organization should
+adapt it to its own systems and legal requirements. The schema's purpose
+is to make the reconstruction question answerable --- what did the agent
+see, what did it do, who approved it, and what happened next --- without
+collecting more protected health information than the task requires.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Agent audit trails must record trajectories: inputs, retrieval,
+        versions, tool calls, outputs, human actions, and outcomes.
+  \item Store references and hashes, not copies of charts; record the human
+        decision in the same timeline as the agent's steps.
+  \item Integrity requires append-only storage, synchronized clocks,
+        audited access, and a defined retention schedule.
+  \item Generated rationales are testimony, not evidence. Log observable
+        actions.
+  \item Retention, export, and post-termination access are contract terms,
+        not features to hope for.
+  \item Review the trail on a cadence and test reconstruction with a drill;
+        an unread log is not a control.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item Pick a run from your busiest agent. Could you reconstruct it today
+        without contacting the vendor? What is missing?
+  \item Where do human approval decisions live, and are they linked to the
+        agent run they approved?
+  \item What is your vendor's default log retention, and when did you last
+        test an export?
+\end{enumerate}

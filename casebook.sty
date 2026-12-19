@@ -1,0 +1,147 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{casebook}[2026/12/16 Casebook book design]
+
+\RequirePackage{xcolor}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\RequirePackage{enumitem}
+\RequirePackage{caption}
+\RequirePackage{etoolbox}
+
+% ---------------------------------------------------------------------------
+% Palette
+% ---------------------------------------------------------------------------
+\definecolor{cbblue}{HTML}{1F3A5F}     % deep navy: headings, rules
+\definecolor{cbaccent}{HTML}{8C2F39}   % oxblood: chapter numbers, warnings
+\definecolor{cbsand}{HTML}{F4EFE6}     % warm sand: framework boxes
+\definecolor{cbslate}{HTML}{4A5568}    % slate: secondary text
+
+% ---------------------------------------------------------------------------
+% Running heads: book title on verso, chapter title on recto
+% ---------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\sffamily\itshape\nouppercase{\booktitle}}
+\fancyhead[RO]{\small\sffamily\itshape\nouppercase{\leftmark}}
+\fancyfoot[CE,CO]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[CE,CO]{\small\sffamily\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% ---------------------------------------------------------------------------
+% Chapter and part openings
+% ---------------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily}
+  {\filright\color{cbaccent}\bfseries\small
+   \MakeUppercase{\chaptertitlename}\ \thechapter}
+  {10pt}
+  {\filright\bfseries\LARGE\color{cbblue}}
+\titlespacing*{\chapter}{0pt}{6pt}{26pt}
+
+\titleformat{\part}[display]
+  {\normalfont\sffamily}
+  {\filcenter\color{cbaccent}\bfseries\large
+   \MakeUppercase{\partname}\ \thepart}
+  {14pt}
+  {\filcenter\bfseries\Huge\color{cbblue}}
+\titlespacing*{\part}{0pt}{48pt}{44pt}
+
+% Part title pages carry no folio.
+\assignpagestyle{\part}{empty}
+
+% Tables use ragged-right p columns via >{\raggedright\arraybackslash};
+% see the column specifications in the chapter sources.
+
+% ---------------------------------------------------------------------------
+% The casebook box family
+% ---------------------------------------------------------------------------
+
+% The chapter-opening or inline case narrative.
+\newtcolorbox{casebox}[1][Case]{%
+  enhanced, breakable,
+  colback=black!4, colframe=black!4,
+  boxrule=0pt, leftrule=2.2pt,
+  arc=0pt, outer arc=0pt,
+  left=10pt, right=10pt, top=9pt, bottom=9pt,
+  before skip=12pt, after skip=12pt,
+  fonttitle=\sffamily\bfseries\small,
+  coltitle=cbaccent!85!black,
+  colbacktitle=black!4,
+  titlerule=0pt,
+  title={#1}%
+}
+
+% The distilled takeaways at the end of a chapter.
+\newtcolorbox{keypoints}[1][Key points]{%
+  enhanced, breakable,
+  colback=cbblue!5, colframe=cbblue!5,
+  boxrule=0pt, leftrule=2.2pt,
+  arc=0pt, outer arc=0pt,
+  left=10pt, right=10pt, top=9pt, bottom=9pt,
+  before skip=14pt, after skip=14pt,
+  fonttitle=\sffamily\bfseries\small,
+  coltitle=cbblue,
+  colbacktitle=cbblue!5,
+  titlerule=0pt,
+  title={#1}%
+}
+
+% A named framework, rule, or method.
+\newtcolorbox{frameworkbox}[1][Framework]{%
+  enhanced, breakable,
+  colback=cbsand, colframe=cbsand,
+  boxrule=0pt, leftrule=2.2pt,
+  arc=0pt, outer arc=0pt,
+  left=10pt, right=10pt, top=9pt, bottom=9pt,
+  before skip=14pt, after skip=14pt,
+  fonttitle=\sffamily\bfseries\small,
+  coltitle=cbblue,
+  colbacktitle=cbsand,
+  titlerule=0pt,
+  title={#1}%
+}
+
+% A specific failure mode to watch for.
+\newtcolorbox{redflag}[1][Governance red flag]{%
+  enhanced, breakable,
+  colback=cbaccent!5, colframe=cbaccent!5,
+  boxrule=0pt, leftrule=2.2pt,
+  arc=0pt, outer arc=0pt,
+  left=10pt, right=10pt, top=9pt, bottom=9pt,
+  before skip=12pt, after skip=12pt,
+  fonttitle=\sffamily\bfseries\small,
+  coltitle=cbaccent,
+  colbacktitle=cbaccent!5,
+  titlerule=0pt,
+  title={#1}%
+}
+
+% ---------------------------------------------------------------------------
+% Small typographic conveniences
+% ---------------------------------------------------------------------------
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period}
+\setlist[itemize]{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=1.35em}
+\setlist[enumerate]{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=1.6em}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+
+% A short italic epigraph at the top of a chapter.
+\newenvironment{chapterquote}{%
+  \begin{flushright}
+  \begin{minipage}{0.86\textwidth}
+  \raggedleft\itshape\small\color{cbslate}%
+}{%
+  \end{minipage}
+  \end{flushright}
+  \vspace{16pt}%
+}
+
+\endinput

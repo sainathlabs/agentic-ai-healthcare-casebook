@@ -1,0 +1,382 @@
+% =========================================================================
+% Chapter 4
+% =========================================================================
+\chapter{The Agent That Argues with Insurers}
+\label{ch:prior-auth}
+
+\begin{chapterquote}
+The denial is not the harm. The delay is the harm.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+Prior authorization is the most mature market for agentic AI in healthcare
+administration, and for good reason. The work is high-volume, rule-bound,
+text-heavy, and universally disliked. A system that reads the chart, matches
+the payer's criteria, assembles the evidence, drafts the letter, and submits
+the packet can save enormous amounts of professional time.
+
+It is also a workflow where an error does not merely produce a wrong number.
+It produces a delay, and delays in care have consequences. This chapter
+treats prior authorization as the first full case: the workflow, the failure
+modes, the evaluation, the oversight rule, and the records. The methods
+generalize to any agent that argues on a patient's behalf.
+
+\section{The workflow, step by step}
+
+A prior authorization request moves through seven stages. The agent may
+participate in any subset of them, and the oversight design depends on
+which.
+
+\begin{enumerate}
+  \item \textbf{Order and eligibility.} A clinician orders a service; staff
+        confirm the patient's coverage, plan product, and whether
+        authorization is required. Variants multiply here: commercial,
+        Medicare Advantage, Medicaid managed care, exchange plans, and
+        state-specific riders.
+  \item \textbf{Criteria retrieval.} Someone finds the payer's coverage
+        policy, the applicable medical-necessity criteria, any step-therapy
+        requirements, and the submission rules for the specific plan.
+  \item \textbf{Evidence assembly.} The chart is searched for the facts the
+        criteria require: diagnosis and staging, prior treatments and their
+        dates, contraindications, functional status, imaging results.
+  \item \textbf{Letter generation.} A clinical justification is written,
+        citing the evidence and addressing each criterion.
+  \item \textbf{Submission.} The packet is sent through the payer's portal,
+        fax, or clearinghouse, with attachments and the correct identifiers.
+  \item \textbf{Status tracking.} The response is monitored; denials and
+        requests for additional information are routed to humans.
+  \item \textbf{Appeal.} Denials are appealed with new or clarified
+        evidence within the payer's deadline.
+\end{enumerate}
+
+The agent's value is concentrated in stages two through five. The risk is
+concentrated in the seams between them: a policy retrieved for the wrong
+plan, evidence assembled for the wrong date range, a letter that overstates
+what the chart shows, a submission that never arrives.
+
+\section{The case: an urgent scan, submitted routinely}
+
+\begin{casebox}[Harbor Health Partners, the eleven-day MRI]
+Harbor Health Partners is a four-hospital system in the Midwest. Its
+utilization management office processes roughly 620 prior authorization
+requests a day, most of them for advanced imaging. In January it deployed an
+agent that retrieves coverage policy, assembles chart evidence, drafts the
+justification letter, and submits the packet. Requests above a confidence
+threshold are submitted automatically; the rest go to nurse reviewers.
+
+In March, a 58-year-old patient with a suspected pancreatic lesion was
+ordered an urgent MRI. The ordering physician marked the order ``urgent'' in
+the electronic health record and noted the concern in the free-text
+indication. The agent matched the request to the patient's plan, retrieved
+the payer's routine advanced-imaging policy, found that three criteria were
+addressed in the chart, and submitted the packet without human review. The
+confidence score was 0.94.
+
+The payer denied the request as not medically necessary, citing the absence
+of a documented specialist evaluation. The denial notice arrived in the
+portal on a Friday afternoon. The agent marked the case ``closed'' because
+the submission had been accepted and a response received. Nobody appealed.
+The patient's MRI occurred eleven days later, after a scheduler noticed the
+order had not been scheduled, made three phone calls, and escalated to the
+radiology medical director. The subsequent workup confirmed a resectable
+lesion. Whether the delay changed the outcome is unknowable; that it
+occurred is not.
+
+The review that followed found four separate failures. The ``urgent''
+designation never reached the policy-selection step; the agent used the
+routine pathway because the urgency flag lived in a different field than
+the one it read. The specialist evaluation was documented in a scanned
+consult letter that the agent's retrieval did not parse. The denial was
+treated as a terminal status rather than an event requiring human review.
+And the vendor's evaluation had reported 94 percent ``packet acceptance,''
+a metric defined as submission without a portal formatting error --- it
+measured whether the packet was transmittable, not whether it was complete.
+\end{casebox}
+
+Each failure is ordinary. None required a malicious actor or a broken
+model. The case illustrates the central lesson of prior authorization
+governance: the dangerous errors are workflow errors, and the workflow
+includes the payer, the portal, the scanned documents, and the calendar.
+
+\section{The failure inventory}
+
+A serious evaluation begins with an inventory of what can go wrong, written
+before the metrics are chosen. For prior authorization, the inventory has a
+predictable shape.
+
+\begin{itemize}
+  \item \textbf{Eligibility and plan selection.} Wrong plan product,
+        retroactive coverage changes, dual eligibility, out-of-state
+        variants, out-of-network benefits. Consequence: the packet is
+        submitted to the wrong rules and denied. Detectability: moderate
+        before submission, easy after.
+  \item \textbf{Policy retrieval.} Superseded policy versions, medical
+        policy confused with pharmacy policy, state-specific riders
+        ignored, criteria that changed last quarter. Consequence: the
+        packet addresses the wrong requirements. Detectability: low without
+        a version check.
+  \item \textbf{Evidence assembly.} Omitted evidence that exists in
+        scanned documents or outside the retrieval window; inflated
+        evidence, such as a therapy described as ``failed'' when it was
+        discontinued for intolerance; evidence from a different encounter.
+        Consequence: denial or, worse, an approval based on a
+        misrepresentation. Detectability: low.
+  \item \textbf{Letter generation.} Fabricated clinical statements, wrong
+        dates, internal inconsistencies between letter and attachments.
+        Consequence: denial, appeal risk, potential integrity concerns.
+        Detectability: moderate with traceability, low without.
+  \item \textbf{Submission.} Wrong portal, wrong identifiers, missing
+        attachments, duplicates, deadline misses for expedited requests.
+        Consequence: delay, lost requests. Detectability: high if receipts
+        are checked.
+  \item \textbf{Status and appeal.} Denials not routed to humans, appeal
+        windows missed, boilerplate appeals that ignore the denial reason.
+        Consequence: abandonment of valid claims and delayed care.
+        Detectability: high, and commonly neglected.
+\end{itemize}
+
+Notice that only the letter-generation row is about language quality. The
+rest are data, policy, and process problems. An evaluation built around
+model accuracy measures the smallest part of the risk.
+
+\section{Designing the evaluation}
+
+The evaluation for a prior authorization agent should be built at three
+levels, following the hierarchy from Chapter~2. Table~\ref{tab:pa-metrics}
+gives a specification. The thresholds are illustrative; each organization
+should set its own based on risk tolerance and baseline performance.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Illustrative evaluation specification for a prior authorization
+agent.}
+\label{tab:pa-metrics}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.58in}>{\raggedright\arraybackslash}p{1.42in}>{\raggedright\arraybackslash}p{0.95in}>{\raggedright\arraybackslash}p{1.02in}@{}}
+\toprule
+\textbf{Level} & \textbf{Metric} & \textbf{Illustrative target} & \textbf{Method} \\
+\midrule
+Field & Extraction F1, per field & $\ge 0.95$ & Chart review sample \\
+Artifact & Policy version match & 100\% & Deterministic check \\
+Artifact & Evidence traceability & $\ge 98\%$ of claims & Citation audit \\
+Artifact & Criteria coverage & $\ge 95\%$ of required elements & Rubric review \\
+Artifact & Wrong-plan submissions & Zero tolerance & Registry comparison \\
+Outcome & Denial rate, by category & Trend, not target & Payer data \\
+Outcome & Appeal overturn rate & Monitor & Payer data \\
+Outcome & Days to decision & Baseline comparison & Timestamps \\
+Outcome & Care-delay events & Zero tolerance; review all & Incident reports \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four design choices deserve emphasis.
+
+\textbf{Build a prospective test set, not a vendor sample.} Select
+consecutive requests over a defined period, stratified by payer, request
+type, and urgency. Have two nurse reviewers independently score each packet
+against the payer's criteria, with physician adjudication of disagreements.
+Report the agreement. A test set of 300 packets supports claims about error
+rates near 1 percent; a test set of 50 does not.
+
+\textbf{Include the torture cases.} Urgent and expedited requests,
+out-of-network plans, dual-eligible patients, pediatric cases, rare drugs,
+and requests where the evidence lives in scanned documents. These are the
+cases where the workflow breaks, and they are systematically
+underrepresented in vendor validation sets.
+
+\textbf{Treat the payer's decision as an outcome, not a grade.} An approval
+does not prove the packet was correct, and a denial does not prove it was
+wrong. Grade the packet against the criteria. Then track what the payer did
+as a separate outcome.
+
+\textbf{Re-run the evaluation when the environment changes.} Payer policies
+are revised on their own schedule. The agent's policy registry must have
+effective dates, and the evaluation must be re-run whenever a policy in the
+top volume categories changes. A quarterly cadence is a floor, not a
+ceiling.
+
+\section{The gaming problem}
+
+Prior authorization is unusual among clinical workflows in that the
+organization's financial interest and the patient's interest can diverge.
+An agent that submits fewer requests, or submits them only when approval is
+nearly certain, will look excellent on denial rate while quietly reducing
+access. An agent that floods the payer with appeals will look persistent
+while wasting resources. An agent that overstates clinical findings will
+win approvals and create integrity risk.
+
+This is a textbook case of Goodhart's law: when a measure becomes a target,
+it ceases to be a good measure \citep{muller2018}. The defense is a
+balanced metric set that includes access and integrity, not just denials:
+
+\begin{itemize}
+  \item \textbf{Access:} median days from order to scheduled service;
+        percentage of urgent requests decided within the expedited window.
+  \item \textbf{Integrity:} rate of chart-supported claims in sampled
+        packets; rate of letters containing statements not traceable to the
+        record.
+  \item \textbf{Persistence:} appeal rate and overturn rate; time to appeal.
+  \item \textbf{Efficiency:} coordinator minutes per request; auto-submit
+        share by category.
+\end{itemize}
+
+The balanced set should be published to the same committee that sees the
+denial rate. If the denial rate improves while access worsens, the committee
+needs to see both lines on the same page.
+
+The symmetry of the market also matters. Payers deploy their own agents to
+review and deny requests. The governance questions are the same in mirror
+image: accuracy against criteria, oversight of denials, audit trails, and
+monitoring. A clinician leader who understands the submitting side is
+unusually well equipped to ask the right questions of the reviewing side.\section{Setting the oversight rule}
+
+The oversight rule for prior authorization is written per request category,
+not per product. A workable structure:
+
+\begin{itemize}
+  \item \textbf{Routine, low-cost imaging:} M3. The agent may submit
+        automatically within a bounded category, with a 10 percent monthly
+        random audit and 100 percent review of any case flagged by
+        deterministic checks.
+  \item \textbf{High-cost imaging, specialty drugs, and anything requiring
+        step therapy:} M2. A nurse reviewer approves every packet before
+        submission, using a criteria checklist with evidence citations
+        displayed.
+  \item \textbf{Urgent and expedited requests:} M2, always. No confidence
+        score overrides an urgency flag. The reviewer sees the urgency
+        indication and the expedited deadline.
+  \item \textbf{Appeals:} M1. A human decides the argument; the agent
+        assembles evidence and drafts.
+  \item \textbf{Denials:} every denial routes to a human within one business
+        day, and expedited denials within four hours. The agent may draft an
+        appeal, but it may not close a case.
+\end{itemize}
+
+Two of these rules are direct responses to the Harbor case. The urgency gate
+is a \emph{hard gate}: it is implemented in deterministic code, not in the
+model's judgment, because urgency is a property of the order that the agent
+must not be allowed to overlook. The denial-routing rule treats a payer
+response as an event in a workflow, not a terminal state.
+
+The reviewer's screen matters as much as the rule. A nurse reviewer
+approving a packet should see, at minimum: the criteria with each element
+marked addressed or missing; the evidence cited for each element, linked to
+the source note; the plan and product identifiers; the policy version and
+effective date; and the urgency designation. Confirmation of plan, urgency,
+and policy version should require an explicit action, not a default.
+
+The capacity arithmetic follows the rule. At 620 requests a day, if 30
+percent require review at six minutes each, the office needs about 19
+reviewer-hours daily --- roughly two and a half full-time reviewers, plus
+the 10 percent audit of auto-submitted packets. If the organization cannot
+staff that, it must reduce the auto-submit scope rather than reduce the
+review to a glance. Chapter~3's warning applies: an oversight plan that
+exceeds capacity will be performed badly, and the performance will not be
+visible in the acceptance rate.
+
+\section{What must be recorded}
+
+The third loop --- accountability --- requires that any single submission
+can be reconstructed months later. For prior authorization, the record for
+each request should include:
+
+\begin{itemize}
+  \item the packet as submitted, with a content hash and timestamp;
+  \item the payer, plan product, and policy identifier with version and
+        effective date;
+  \item the urgency designation and its source field;
+  \item every clinical claim in the letter, linked to the chart evidence
+        that supports it;
+  \item the model and prompt versions active at submission;
+  \item the portal receipt or transmission confirmation;
+  \item the payer's response, with date and stated reason;
+  \item every human action: who reviewed, when, what they changed, and what
+        they approved;
+  \item for appeals, the argument, the evidence added, and the outcome.
+\end{itemize}
+
+Chapter~7 specifies the mechanics --- append-only storage, integrity
+hashing, access control, retention. The point here is that the schema is
+designed with the workflow, not retrofitted after an incident. Harbor could
+not answer basic questions about the eleven-day case because the record
+captured portal receipts but not the policy version, the urgency flag, or
+the denial routing decision.
+
+A useful test is the reconstruction drill. Pick a submission from six
+months ago at random. Can a reviewer who was not involved reconstruct what
+the agent saw, what it submitted, who approved it, and what the payer said?
+If the answer takes more than an hour, or requires asking the vendor, the
+record is insufficient.
+
+\section{Monitoring}
+
+Prior authorization agents fail in ways that are visible only in
+aggregate. The monitoring plan should include:
+
+\begin{itemize}
+  \item \textbf{Daily deterministic checks:} policy version currency for
+        every active payer; zero-tolerance alerts for wrong-plan
+        submissions; urgent requests still pending past the expedited
+        window.
+  \item \textbf{Weekly operational review:} denial rate by category against
+        a control chart; appeal volume and overturn rate; auto-submit share;
+        reviewer override rate; median review time.
+  \item \textbf{Monthly quality audit:} the random sample from Chapter~3,
+        scored against criteria by reviewers independent of the production
+        team.
+  \item \textbf{Event-driven re-evaluation:} any payer policy change in a
+        top-volume category, any vendor model or prompt update, any EHR
+        upgrade that changes note structure.
+\end{itemize}
+
+The triggers should be written down with owners. A denial rate that rises
+five points week-over-week, any auto-submitted urgent case, or a policy
+version mismatch is not a dashboard curiosity; it is an incident with a
+named responder.
+
+\section{Back to Harbor}
+
+Harbor's remediation followed the pattern of this chapter. The urgency flag
+was wired into the policy-selection step as a deterministic gate. Scanned
+consult letters were added to the retrieval corpus with an OCR quality
+metric. Denials were routed to a human queue with a one-business-day
+service level, and the agent lost the ability to close a case. The vendor's
+``packet acceptance'' metric was replaced in the contract with artifact
+metrics --- criteria coverage, evidence traceability, and policy version
+match --- audited by the organization, not the vendor.
+
+The medical director's summary to the board was blunt: the agent had done
+what it was asked to do, and the organization had asked it to do the wrong
+thing quickly. The fix was not a better model. It was a better
+specification.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Prior authorization risk concentrates in the seams: plan selection,
+        policy currency, evidence retrieval, denial routing, and appeal
+        deadlines.
+  \item Evaluate at the artifact level --- criteria coverage, evidence
+        traceability, policy version --- not only at the field level.
+  \item The payer's decision is an outcome, not an answer key. Grade the
+        packet against the criteria.
+  \item Urgency and denial handling belong in deterministic code and human
+        queues, not in the model's judgment.
+  \item Balance denial-rate metrics with access, integrity, and persistence
+        measures, or the agent will optimize the wrong thing.
+  \item Design the record so a submission can be reconstructed six months
+        later without asking the vendor.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item In your organization, where does the urgency designation live, and
+        which systems can read it?
+  \item What is your current denial-to-appeal handoff, and how many days
+        pass before a human sees a denial?
+  \item If your vendor's evaluation measured ``acceptance'' rather than
+        ``correctness,'' what would change in the contract?
+\end{enumerate}

@@ -1,0 +1,303 @@
+% =========================================================================
+% Chapter 9
+% =========================================================================
+\chapter{Watching It After Go-Live}
+\label{ch:monitoring}
+
+\begin{chapterquote}
+Every agent works on the day it is validated. The question is what it does
+in the three hundred days after.\\[2pt]
+--- A working principle for this book
+\end{chapterquote}
+
+\noindent
+Go-live is the beginning of the evidence, not the end of it. The
+environment that produced the validation results starts changing
+immediately: patients, documentation habits, payer policies, the electronic
+health record, the vendor's model, the staff's workarounds. An agent that
+was safe in March can be unsafe in October without anyone changing the
+agent.
+
+Monitoring is the discipline of noticing. It is also the most commonly
+neglected loop in the governance cycle, because it produces no slide for
+the board and no feature for the vendor. This chapter describes what to
+watch, how to distinguish signal from noise, how to control changes, and
+how to decide when an agent should be retired.
+
+\section{What drifts}
+
+Six kinds of drift matter for agentic systems.
+
+\begin{itemize}
+  \item \textbf{Population drift.} The patients change: a new service line,
+        a shift in payer mix, a seasonal pattern, a new language
+        population. The agent's training distribution no longer matches
+        the work.
+  \item \textbf{Policy drift.} Payer criteria, coverage rules, and
+        submission requirements change on the payer's schedule, not the
+        organization's. An agent that retrieves policy at runtime is only
+        as current as its registry.
+  \item \textbf{Model drift.} The vendor updates the model, the prompt, or
+        the retrieval index. Behavior changes even when the interface does
+        not.
+  \item \textbf{Workflow drift.} Staff learn the agent's quirks and adapt:
+        they route around it, pre-fill fields it handles badly, or stop
+        reading its output. The measured process diverges from the
+        designed process.
+  \item \textbf{Interface drift.} The EHR upgrades, the portal changes, a
+        document format shifts. Inputs that parsed cleanly stop parsing.
+  \item \textbf{Organizational drift.} Staffing cuts, volume growth, or a
+        merger change the capacity available for oversight. The oversight
+        rule stays on paper while the reviewers disappear.
+\end{itemize}
+
+The common thread is that the agent's behavior is a function of its
+environment, and the environment is not stable. Monitoring is the practice
+of re-measuring the function.
+
+\section{The case: a policy changed and nobody noticed}
+
+\begin{casebox}[Cascade Health, three weeks of stale criteria]
+Cascade Health is a primary care network that uses a prior authorization
+agent for advanced imaging across four payer contracts. The agent
+retrieves coverage criteria from a policy registry that the vendor
+maintains and updates monthly.
+
+On October 1, the largest payer revised its imaging policy, adding a
+requirement that conservative therapy be documented for a specific
+category of lumbar MRI. The vendor's registry update was scheduled for
+October 15 and was then delayed by a week. From October 1 through October
+22, the agent submitted requests under the retired criteria.
+
+The denial rate for lumbar MRI rose from 9 percent to 17 percent. The
+operational dashboard did not flag it, because the dashboard tracked
+field-level extraction accuracy, which remained stable at 96 percent.
+Extraction was fine; the policy was wrong. A nurse reviewer noticed that
+denial letters kept citing the same missing element and raised it at a
+weekly huddle. The investigation found 214 affected submissions and a
+policy-version mismatch that had been invisible to every existing metric.
+
+By the time the registry was corrected, the organization had spent three
+weeks filing appeals that should have been unnecessary, and a number of
+patients had experienced delays of a week or more.
+\end{casebox}
+
+Cascade's dashboard was measuring the model. The harm was in the policy.
+This is the characteristic monitoring failure: the metrics that are easy to
+instrument describe the artifact, while the failure lives in the
+environment.
+
+\section{The monitoring stack}
+
+A workable monitoring program has five layers. Table~\ref{tab:monitor-stack}
+summarizes them; the rest of the section explains what each layer is for.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{The monitoring stack.}
+\label{tab:monitor-stack}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.55in}>{\raggedright\arraybackslash}p{1.55in}>{\raggedright\arraybackslash}p{0.95in}>{\raggedright\arraybackslash}p{0.85in}@{}}
+\toprule
+\textbf{Layer} & \textbf{Question} & \textbf{Cadence} & \textbf{Owner} \\
+\midrule
+0 & Is the system running? & Continuous & IT operations \\
+1 & Is the workflow behaving? & Daily--weekly & Operational owner \\
+2 & Are the artifacts correct? & Monthly & Quality team \\
+3 & Are patients being harmed? & Continuous + review & Patient safety \\
+4 & Is the system still valid? & Quarterly--annual & Governance committee \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Layer 0: availability.} Uptime, latency, error rates, failed tool
+calls, authentication failures. Necessary, never sufficient. Most
+organizations stop here and call it monitoring.
+
+\textbf{Layer 1: workflow behavior.} Volume by category, auto-submit
+share, escalation rate, reviewer override rate, median review time, denial
+rate, edit rate, time to human contact. These metrics detect changes in
+how the agent and the humans are interacting.
+
+\textbf{Layer 2: artifact quality.} The sampled audit from the oversight
+plan, scored against the rubric. This is the layer that catches fabrication
+and omission, and it is the layer most often skipped when staffing is
+tight.
+
+\textbf{Layer 3: patient outcomes.} Complaints, safety events, care
+delays, near-misses, appeals and overturns, addendum rates. These signals
+are noisy and lagging, and they are the reason the program exists.
+
+\textbf{Layer 4: periodic revalidation.} A full re-run of the
+pre-deployment evaluation on current data, with fresh gold-standard review,
+at least annually and whenever the environment changes materially. This is
+the layer that answers the question ``would we approve this system today?''
+
+The layers are not substitutes. Layer 1 without Layer 2 measures activity,
+not quality. Layer 2 without Layer 3 measures artifacts, not patients.
+
+\section{Case-specific indicators}
+
+Each use case has leading indicators worth instrumenting. A compact set:
+
+\begin{itemize}
+  \item \textbf{Prior authorization:} policy version mismatches per day;
+        denial rate by category; appeal rate and overturn rate; days from
+        order to decision; urgent requests past the expedited window.
+  \item \textbf{Documentation:} substantive edit rate; addendum rate within
+        seven days; high-risk field confirmation rate; sampled omission
+        rate; coding distribution shifts.
+  \item \textbf{Portal triage:} time from red-flag message to human
+        contact; over-triage rate; administrator-routed share of clinical
+        messages; complaint themes; scripted-vignette sensitivity.
+\end{itemize}
+
+The indicators should be paired: a quality metric and a workload metric, a
+leading and a lagging metric. A documentation agent whose edit rate falls
+while its review time falls is not necessarily improving; it may be losing
+its reviewers' attention.
+
+\section{Telling signal from noise}
+
+Monitoring drowns in noise if every fluctuation is treated as an event.
+Two disciplines help.
+
+\textbf{Control charts.} Plot the metric over time with a center line and
+control limits, and define rules for action: a single point beyond three
+standard deviations; seven consecutive points on one side of the center
+line; a sustained shift in the median. The rules are decided in advance,
+so the discussion is about the process, not about whether to panic.
+
+\textbf{Zero-tolerance events.} Some events do not need statistics. An
+auto-submitted urgent prior authorization, a wrong-patient note, a
+red-flag message past its service level: each is an incident with a named
+responder, regardless of the rate. The category list should be short and
+agreed in advance.
+
+The combination keeps the program from two opposite failures: reacting to
+every wobble, and normalizing a slow decline because no single week looked
+alarming.\section{Human signals}
+
+Some of the best monitoring data are generated by the people using the
+system, if the organization bothers to collect them.
+
+\begin{itemize}
+  \item \textbf{Edits and overrides} are free labels. They are not pure
+        error signals, but a change in their rate or pattern is a change in
+        the human-agent relationship and deserves a look.
+  \item \textbf{Complaints} --- patient, clinician, coordinator --- are
+        leading indicators of failures that aggregate metrics have not yet
+        caught.
+  \item \textbf{Help-desk tickets} cluster around the same confusion and
+        often reveal interface problems before quality metrics move.
+  \item \textbf{Workarounds} are the shadow system. Staff who pre-fill
+        fields the agent handles badly, or route around it entirely, are
+        telling the organization where the design is failing.
+  \item \textbf{Near-misses} are the cheapest safety data available, and
+        the most perishable. They require a just culture in which reporting
+        does not invite blame.
+\end{itemize}
+
+A standing clinician advisory group --- even six people meeting monthly ---
+turns anecdote into a monitoring channel. Its agenda should be structured:
+what changed, what felt wrong, what the data show, what to investigate.
+
+\section{Change control}
+
+Most drift enters through change, and most change is invisible because it
+happens on someone else's schedule.
+
+\textbf{Vendor changes.} The contract should require advance notice of
+model, prompt, and retrieval changes that affect behavior, with enough
+detail to design a regression test. Before any update reaches production,
+the organization should run its golden test set against the new version,
+compare results, and stage the rollout with a rollback plan. A shadow mode
+--- new version running alongside the old, outputs compared but not used
+--- is the safest pattern for high-risk agents.
+
+\textbf{Internal changes.} Prompt edits, threshold changes, retrieval
+scope changes, and tool additions are software changes and deserve the
+same discipline: version control, peer review, approval, changelog, and
+re-validation when the change touches a safety-critical path.
+
+\textbf{Policy and interface changes.} Maintain a registry of payer
+policies with effective dates, and check currency daily. Subscribe to EHR
+upgrade calendars and re-run parsing and retrieval tests after each
+upgrade. The Cascade failure would have been caught by a daily diff
+between the registry and the payer's published policy.
+
+\textbf{Test set rotation.} A frozen test set becomes an overfitting
+target, especially when the vendor knows it. Rotate part of the set
+periodically and keep a hidden holdout that is never shared with the
+vendor. The holdout is the organization's insurance against a system that
+has learned the exam.
+
+\section{The retirement decision}
+
+Every agent should have a defined end, planned or not. The governance
+committee needs criteria for retirement:
+
+\begin{itemize}
+  \item performance below the thresholds in the evaluation specification
+        for two consecutive review cycles, without a credible remediation;
+  \item a safer or materially better alternative;
+  \item a workflow change that eliminates the task;
+  \item vendor end-of-life, acquisition, or loss of support;
+  \item cost that exceeds measured benefit;
+  \item an unresolved safety pattern that oversight cannot contain.
+\end{itemize}
+
+Retirement is a project, not a switch. The checklist includes revoking
+credentials and tool access, exporting and retaining records per schedule,
+deleting data the organization is not required to keep, notifying staff
+and patients where appropriate, updating the inventory, and documenting
+the decision. The most common failure is the zombie agent: a pilot that
+was never formally retired, still running with stale credentials, still
+touching patient data, absent from every inventory. An annual
+reconciliation of running agents against the inventory is the antidote.
+
+\section{Back to Cascade}
+
+Cascade's fixes were organizational. The policy registry gained a daily
+automated diff against the payer's published policy, with an alert to the
+compliance owner on any mismatch. The vendor agreed to a 48-hour update
+service level for policy changes affecting top-volume categories, with
+notification. The denial dashboard gained a reason-code view, so that a
+spike in a single missing element would surface as a pattern rather than
+an average. And the weekly huddle where the nurse had raised the issue
+became a standing review of human signals, with a written escalation path.
+
+The 214 affected submissions were reviewed, and appeals were prioritized
+for the patients with the longest delays. The agent kept running. The
+organization had learned that monitoring is not a dashboard; it is a set of
+questions asked on a schedule by people with the authority to act.
+
+\begin{keypoints}
+\begin{itemize}
+  \item Six kinds of drift matter: population, policy, model, workflow,
+        interface, and organizational capacity.
+  \item Monitor in layers: availability, workflow behavior, artifact
+        quality, patient outcomes, and periodic revalidation.
+  \item Pair leading and lagging indicators, and pair quality metrics with
+        workload metrics.
+  \item Use control-chart rules decided in advance, plus a short
+        zero-tolerance event list.
+  \item Change control covers vendor updates, internal prompt changes,
+        policy registries, and test-set rotation.
+  \item Plan retirement and reconcile the inventory annually; zombie agents
+        are a governance failure.
+\end{itemize}
+\end{keypoints}
+
+\section*{For discussion}
+
+\begin{enumerate}
+  \item Which of your dashboards measures the model rather than the
+        workflow? What would a policy-drift metric look like for your top
+        agent?
+  \item When did your vendor last change the model, and how did you learn
+        about it?
+  \item What are your retirement criteria, and which running agents would
+        fail them today?
+\end{enumerate}

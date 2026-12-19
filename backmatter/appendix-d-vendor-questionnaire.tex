@@ -1,0 +1,105 @@
+% =========================================================================
+% Appendix D
+% =========================================================================
+\chapter{Vendor Due-Diligence Questionnaire}
+\label{app:vendor-questionnaire}
+
+\noindent
+Send this questionnaire before the demonstration, not after the contract.
+Request written answers and supporting documents. A vendor that answers
+``proprietary'' to the evaluation questions is telling you something
+useful.
+
+\section*{Evaluation evidence}
+
+\begin{enumerate}
+  \item What is the system's intended use, stated in clinical and
+        operational terms?
+  \item On what population, setting, and time period was it evaluated?
+        Provide the evaluation report.
+  \item What was the reference standard, who applied it, and what was the
+        inter-rater agreement?
+  \item How many cases were evaluated, and what are the confidence
+        intervals around the headline metrics?
+  \item At what operating point were sensitivity, specificity, precision,
+        and recall computed? Provide the full curve.
+  \item How well calibrated is the system's score, and how was calibration
+        measured?
+  \item What is the performance by race and ethnicity, language, age, sex,
+        disability status, and payer type?
+  \item What are the known failure modes, with examples? Which failures
+        are undetectable in production?
+  \item Has the system been evaluated independently? Provide the report or
+        state that none exists.
+\end{enumerate}
+
+\section*{Data handling}
+
+\begin{enumerate}[resume]
+  \item What data does the system access, and through what interfaces?
+  \item Where are data processed and stored, and by which subprocessors?
+  \item Is data used for training, fine-tuning, or product improvement?
+        Under what terms?
+  \item Do humans review prompts or outputs? Where, and under what
+        controls?
+  \item What are the default retention periods for prompts, outputs,
+        logs, and audio?
+  \item How are deletion and return handled at contract termination, and
+        is deletion certified?
+  \item Will you sign our BAA, and which of its terms do you propose to
+        modify?
+\end{enumerate}
+
+\section*{Security}
+
+\begin{enumerate}[resume]
+  \item Provide your most recent security assessment or certification and
+        a summary of penetration test findings.
+  \item How do you protect against prompt injection and tool-based
+        exfiltration?
+  \item Can tool calls be restricted by allowlist, recipient, and
+        parameter?
+  \item How is patient context bound to a session, and what happens on
+        shared workstations?
+  \item What access do your employees have to customer PHI, and how is it
+        logged?
+  \item Describe your breach notification process and recent incidents.
+\end{enumerate}
+
+\section*{Audit and monitoring}
+
+\begin{enumerate}[resume]
+  \item What does your audit log capture? Provide the schema.
+  \item Can we configure retention to meet our legal requirements?
+  \item Can we export logs in a machine-readable format, on demand and on
+        a schedule, at no additional fee?
+  \item Can we access logs for a defined period after termination?
+  \item What monitoring do you provide, and what do you require the
+        customer to monitor?
+\end{enumerate}
+
+\section*{Change management}
+
+\begin{enumerate}[resume]
+  \item How much advance notice do we receive for model, prompt, or
+        retrieval changes that affect behavior?
+  \item What regression evidence accompanies a model update?
+  \item Can we run a shadow deployment before an update reaches
+        production?
+  \item Can we roll back an update, and how quickly?
+  \item How do you notify us of payer policy changes in our categories?
+\end{enumerate}
+
+\section*{Contract and operations}
+
+\begin{enumerate}[resume]
+  \item What service levels do you offer for availability, latency, and
+        support response?
+  \item What performance warranties are you prepared to accept, and what
+        remedies apply if they are missed?
+  \item What are your termination assistance obligations?
+  \item Provide three reference customers in similar settings, with
+        contact information.
+  \item What is your process for handling a safety concern raised by a
+        customer?
+\end{enumerate}
